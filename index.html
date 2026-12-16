@@ -209,7 +209,12 @@ au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo
 nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('\n').map(l=>{const f=l.split('|');
   return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
 
-const flagImg=(id,sz=40)=>`<img src="https://flagcdn.com{sz}/${id==='uk'?'gb':id}.png" alt="${id}" style="height:1em;width:auto;vertical-align:-0.12em;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.2)">`;
+const flagImg = (id, sz = 40) => {
+  const code = id === 'uk' ? 'gb' : id;
+  const url = 'https://flagcdn.com' + sz + '/' + code + '.png';
+  return `<img src="${url}" alt="${id}" style="height:1em;width:auto;vertical-align:-0.12em;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.2)">`;
+};
+
 
 const HOMES={hk:[82,40],au:[88,75],uk:[47,20],us:[20,33],sg:[76,49]};
 const CT={as:['亞洲','Asia','🌏',74,22],eu:['歐洲','Europe','🏰',53,20],af:['非洲','Africa','🦒',55,50],na:['北美洲','North America','🗽',22,27],sa:['南美洲','South America','🦙',33,62],oc:['大洋洲','Oceania','🦘',88,68]};
