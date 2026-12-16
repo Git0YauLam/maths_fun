@@ -1505,13 +1505,14 @@ const hdr=(t,back)=>`<header><button class="x" onclick="${back}">⬅</button><h1
 
 // ========== map ==========
 function renderMap(){
-  const me=PINS.find(p=>p.id===S.loc)||PINS[0],stamps=Object.keys(S.cap).length,un=WORLD.filter(c=>S.un[c.id]).length,hotC=C.find(c=>c.id===S.rot.hot);
+  const pins=getPins();
+  const me=pins.find(p=>p.id===S.loc)||pins[0],stamps=Object.keys(S.cap).length,un=worldList().filter(c=>S.un[c.id]).length,hotC=C.find(c=>c.id===S.rot.hot);
   let h=`<header>${mascot('normal',hat())}<h1>${tx('環遊世界數學','Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button></header>
-  <div class="chips"><span class="chip">P${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${WORLD.length}</span><span class="chip">🛂 ${stamps}/${WORLD.length}</span><span class="chip">🔥 ${hotC.fl} ×2</span></div>
+  <div class="chips"><span class="chip">${S.lang==='en'?'Year ':'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${hotC.fl} ×2</span></div>
   <div class="mapwrap">${MAPSVG}`;
-  PINS.forEach(p=>{let b='';
-    if(p.t==='ct'){const cs=WORLD.filter(c=>c.ct===p.id);b=`<span class="bd g">${cs.filter(c=>S.un[c.id]).length}/${cs.length}</span>`+(hotC.ct===p.id?'<span class="bd">🔥</span>':'')}
-    if(p.t==='home'&&hotC.ct==='hk')b='<span class="bd">🔥</span>';
+  pins.forEach(p=>{let b='';
+    if(p.t==='ct'){const cs=worldList().filter(c=>c.ct===p.id);b=`<span class="bd g">${cs.filter(c=>S.un[c.id]).length}/${cs.length}</span>`+(hotC.ct===p.id?'<span class="bd">🔥</span>':'')}
+    if(p.t==='home'&&hotC.id===S.home)b='<span class="bd">🔥</span>';
     if(p.t==='boss')b='<span class="bd">×2</span>';
     h+=`<button class="pin ${p.t}" style="left:${p.x}%;top:${p.y}%" onclick="go('${p.id}')"><div class="ic">${p.ic}</div><div class="lb">${tx(p.zh,p.en)}</div>${b}</button>`});
   h+=`<div class="me" id="me" style="left:${me.x}%;top:${me.y}%">${mascot('normal',hat())}</div></div>`;
@@ -1519,8 +1520,8 @@ function renderMap(){
 }
 function toMap(){renderMap();show('map')}
 function go(id){
-  if(walking)return;const p=PINS.find(x=>x.id===id),me=$('#me');
-  const next=()=>{if(id==='hk')openCountry('hk');else if(CT[id])openCont(id);else openSpecial(id)};
+  if(walking)return;const p=getPins().find(x=>x.id===id),me=$('#me');
+  const next=()=>{if(id===S.home)openCountry(S.home);else if(CT[id])openCont(id);else openSpecial(id)};
   if(S.loc===id||!me)return next();
   walking=true;S.loc=id;save();me.classList.add('walk');me.style.left=p.x+'%';me.style.top=p.y+'%';
   setTimeout(()=>{walking=false;me.classList.remove('walk');next()},850);
@@ -1528,7 +1529,7 @@ function go(id){
 
 // ========== continent / country ==========
 function openCont(k){
-  const cs=WORLD.filter(c=>c.ct===k);
+  const cs=worldList().filter(c=>c.ct===k);
   let h=hdr(`${CT[k][2]} ${tx(CT[k][0],CT[k][1])}`,'toMap()')+`<div class="info">🔒 ${w('用代幣買機票，解鎖新國家！','Spend tokens on plane tickets to unlock new countries!')}</div><div class="grid">`;
   cs.forEach(c=>{const lk=!S.un[c.id];
     h+=`<button class="card ${lk?'lockd':''}" onclick="tapCountry('${c.id}')"><div class="ic">${c.fl}</div><div class="zh">${tx(c.zh,c.en)}</div><div class="st">${lk?'🔒 ✈️ 🪙'+c.p:S.cap[c.id]?'🛂 '+w(c.cz,c.ce):'🏛️ ❓'}</div>${S.rot.hot===c.id?'<span class="bd">🔥×2</span>':''}</button>`});
@@ -1544,8 +1545,8 @@ function tapCountry(id){
   if(here===id)openCountry(id);else startRound([],1,false,{n:1,arrive:id});
 }
 function openCountry(id){
-  const c=C.find(x=>x.id===id),home=c.ct==='hk',hot=S.rot.hot===id,m=hot?2:1,ids=S.rot.shops[id]||[];
-  if(home)here='hk';
+  const c=C.find(x=>x.id===id),home=c.id===S.home,hot=S.rot.hot===id,m=hot?2:1,ids=S.rot.shops[id]||[];
+  if(home)here=S.home;
   let h=hdr(`${c.fl} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
   h+=`<div class="talk">${mascot('happy',hat())}<div class="bubble">“${c.hi}!” ${home?w('返到屋企啦！','Welcome home!'):w('歡迎來到'+c.zh+'！','Welcome to '+c.en+'!')}</div></div>`;
   if(!home)h+=`<div class="chips" style="margin-top:12px"><span class="chip">🏛️ ${w('首都','Capital')}: ${w(c.cz,c.ce)}</span><span class="chip">${CT[c.ct][2]} ${w(CT[c.ct][0],CT[c.ct][1])}</span><span class="chip">🛂 ${S.cap[id]?'✔':'❓'}</span></div>`;
@@ -1567,9 +1568,9 @@ function buyFood(id){const c=C.find(x=>x.id===id);if(S.tok<FOODP)return noMoney(
   if(S.fed%5===0){confetti();toast(`🎉 Bobo ${w('升級','Level up')} Lv.${lv()} ${hat()}`)}else toast(`${c.fe} ${w('Bobo 好開心！','Bobo loves it!')}`);
   openCountry(id)}
 function openSpecial(id){
-  const g=id==='geo';
+  const g=id==='geo',gl=S.lang==='en'?'Year ':'P';
   $('#place').innerHTML=hdr(g?'🌍 '+tx('地理挑戰','Geography quiz'):'✈️ '+tx('環遊世界挑戰','Around the World'),'toMap()')+
-  `<div class="qcard"><div style="font-size:90px">${g?'🌍':'✈️'}</div><div class="q">${g?tx('首都、國旗、七大洲','Capitals, flags & continents'):tx(`P${S.grade} 所有題目混合`,`All P${S.grade} topics mixed`)}</div>
+  `<div class="qcard"><div style="font-size:90px">${g?'🌍':'✈️'}</div><div class="q">${g?tx('首都、國旗、七大洲','Capitals, flags & continents'):tx(`P${S.grade} 所有題目混合`,`All ${gl}${S.grade} topics mixed`)}</div>
   <div class="qen">${g?w('32 個國家的地理問題！','Geography questions about 32 countries!'):w('代幣 ×2！','Tokens ×2!')}</div>
   <button class="next" onclick="${g?"startRound(['geo'],1,false)":'startBoss()'}">${w('開始','Start')} ▶</button></div>`;
   show('place');
@@ -1581,8 +1582,8 @@ function openBag(){
   $('#bag').innerHTML=hdr('🎒 '+tx('我的背包','My bag'),'toMap()')+
   `<div class="qcard"><div id="bagBobo">${mascot('happy',hat())}</div><div class="q">Bobo Lv.${lv()}</div><div class="lvbar"><div style="width:${S.fed%5*20}%"></div></div>
   <div class="qen">${w(`再買 ${left} 樣當地美食就升級，有新帽！`,`Buy ${left} more local foods to level up and get a new hat!`)}</div></div>
-  <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${WORLD.length}</div>
-  <div class="stickers">${WORLD.map(c=>S.cap[c.id]?`<div class="stk">${c.fl}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${c.fl}<small>❓</small></div>`:`<div class="stk lock">${c.fl}<small>${sm(c)}</small></div>`).join('')}</div></div>
+  <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${worldList().length}</div>
+  <div class="stickers">${worldList().map(c=>S.cap[c.id]?`<div class="stk">${c.fl}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${c.fl}<small>❓</small></div>`:`<div class="stk lock">${c.fl}<small>${sm(c)}</small></div>`).join('')}</div></div>
   <div class="qcard"><div class="q">🎁 ${tx('紀念品','Souvenirs')} ${C.filter(c=>S.souv[c.id]).length} / ${C.length}</div>
   <div class="stickers">${C.map(c=>S.souv[c.id]?`<div class="stk">${c.se}<small>${S.lang==='en'?c.sen:c.sz}</small></div>`:`<div class="stk lock">❓<small>${c.fl}</small></div>`).join('')}</div></div>`;
   show('bag');
@@ -1607,7 +1608,6 @@ function makeQ(){
     q.tid=tid;const cs=q.c.map(String);if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length)return q}catch(e){console.error(e)}}
   return{zh:'計一計',en:'Add',v:big('25 + 17 = ?'),c:[40,41,42,43],a:42,tip:'25 + 17 = 42',tid:null};
 }
-  
 function loadQ(){if(G.i>=G.n)return finish();G.q=makeQ();G.lock=false;renderQ()}
 function nextQ(){clearTimeout(G.tm);loadQ()}
 function renderQ(){
@@ -1626,61 +1626,4 @@ function renderQ(){
 function answer(i,btn){
   if(G.lock)return;G.lock=true;const q=G.q,ok=String(q.c[i])===String(q.a);
   if(q.tid){const s=S.st[q.tid]||[0,0];s[1]++;if(ok)s[0]++;S.st[q.tid]=s}
-  if(ok){G.ok++;G.streak++;let e=S.diff*G.mult;if(G.streak%5===0)e+=3;G.earn+=e;S.tok+=e;fly('+'+e+'🪙',btn);btn.classList.add('ok');beep(true);
-    $('#gMascot').innerHTML=mascot('happy',hat());$('#say').textContent=G.streak%5===0?w(`${G.streak} 連勝！+3 獎勵！`,`${G.streak} in a row! +3 bonus!`):pick(S.lang==='en'?['Great!','Awesome!','Correct!']:['好叻！','正呀！','答啱咗！']);
-    if(G.arrive&&q.capOf===G.arrive&&!S.cap[q.capOf]){S.cap[q.capOf]=1;confetti();toast('🛂 '+w('護照蓋印！','Passport stamped!'))}}
-  else{G.streak=0;btn.classList.add('no');beep(false);
-    $('#choices').querySelectorAll('.ch').forEach(b=>{if(String(q.c[+b.dataset.i])===String(q.a))b.classList.add('ok')});
-    $('#gMascot').innerHTML=mascot('sad',hat());$('#say').textContent=w('唔緊要，睇吓提示！',"That's OK, read the tip!")}
-  $('#combo').textContent=G.streak>=2?'🔥'+G.streak:'';$('#gTok').textContent='🪙 '+S.tok;
-  $('#tip').innerHTML=(ok?'✅ ':'💡 ')+fmt(tipT(q.tip));
-  G.i++;save();$('#bar').style.width=(G.i/G.n*100)+'%';
-  if(ok)G.tm=setTimeout(nextQ,1500);
-  else{const n=$('#next');n.textContent=(G.i>=G.n?(G.arrive?w('入境','Enter'):w('看結果','Results')):w('下一題','Next'))+' ▶';n.style.display='block'}
-}
-function quit(){clearTimeout(G.tm);toMap()}
-function finish(){
-  if(G.arrive){here=G.arrive;save();openCountry(G.arrive);return}
-  const n=G.n,pct=G.ok/n,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;let bonus=0;
-  if(G.ok===n){bonus=5*G.mult;S.tok+=bonus;G.earn+=bonus}
-  rotate();save();
-  $('#result').innerHTML=`<div class="qcard">${mascot(stars>=2?'happy':'normal',hat())}
-  <div class="bigstars">${[1,2,3].map(i=>`<span class="${i<=stars?'':'dim'}">⭐</span>`).join('')}</div>
-  <div class="q">${w(`答對 ${G.ok} / ${n} 題`,`${G.ok} / ${n} correct`)}</div><div class="earn">+${G.earn} 🪙</div>
-  ${bonus?`<div class="qen">🎯 ${w(`全對獎勵 +${bonus}`,`Full marks bonus +${bonus}`)}</div>`:''}
-  <div class="qen">🔄 ${w('各國的題目已經更新，🔥 雙倍國家亦換咗！','Every country has new topics, and the 🔥 ×2 country has changed!')}</div>
-  <div class="row"><button class="next" onclick="replay()">${w('再玩一次','Play again')}</button><button class="next alt" onclick="toMap()">🗺️ ${w('返回地圖','Map')}</button></div></div>`;
-  show('result');if(stars===3)confetti();beep(true);
-}
-function replay(){startRound(G.ids,G.boss?2:1,G.boss)}
 
-// ========== settings ==========
-function openSettings(){
-  const o=(k,v,l)=>`<button class="opt ${S[k]===v?'on':''}" onclick="setOpt('${k}',${typeof v==='string'?`'${v}'`:v})">${l}</button>`;
-  const rows=TOPICS.filter(t=>t.g===S.grade||t.g===0).map(t=>{const s=S.st[t.id]||[0,0];return{t,s,p:s[1]?s[0]/s[1]:2}}).sort((a,b)=>a.p-b.p);
-  $('#settings').innerHTML=`<header><button class="x" onclick="toMap()">⬅</button><h1>⚙️ ${tx('家長設定','Parent settings')}</h1></header>
-  <div class="qcard set">
-  <h3>${tx('年級','Grade')}</h3><div class="opts">${[1,2,3,4,5,6].map(g=>o('grade',g,'P'+g)).join('')}</div>
-  <h3>${tx('難度','Difficulty')}</h3><div class="opts">${[1,2,3].map(d=>o('diff',d,DIFF(d)+' 🪙×'+d)).join('')}</div>
-  <p class="note">${w('越難，每題得到越多代幣。地理題亦會跟難度改變。','Harder questions earn more tokens. Geography questions get harder too.')}</p>
-  <h3>${tx('語言','Language')}</h3><div class="opts">${o('lang','zh','中文')}${o('lang','en','English')}${o('lang','both','中英對照')}</div>
-  <h3>${tx('每輪題數','Questions per round')}</h3><div class="opts">${[5,10,15].map(n=>o('n',n,n)).join('')}</div>
-  <h3>${tx('聲音','Sound')}</h3><div class="opts">${o('sound',true,'🔊 On')}${o('sound',false,'🔇 Off')}</div>
-  <h3>📋 ${tx(`P${S.grade} 學習報告`,`P${S.grade} report`)}</h3><p class="note">${w('最弱的題目排最前','Weakest topics first')}</p>
-  ${rows.map(r=>`<div class="rep"><span>${r.t.ic} ${tx(r.t.zh,r.t.en)}</span><div class="rbar"><div style="width:${r.s[1]?r.p*100:0}%;background:${r.p<.6?'#ff8a8a':r.p<.8?'#ffd23f':'#6ee7a0'}"></div></div><span>${r.s[1]?Math.round(r.p*100)+'% ('+r.s[0]+'/'+r.s[1]+')':'—'}</span></div>`).join('')}
-  <h3>${tx('重設','Reset')}</h3><button class="opt" style="background:#ffd6d6" onclick="resetAll()">🗑️ ${w('清除所有進度','Erase all progress')}</button>
-  </div>`;
-  show('settings');
-}
-function setOpt(k,v){S[k]=v;if(k==='grade')rotate();save();openSettings()}
-function resetAll(){if(confirm('確定要清除所有進度？ Erase all progress?')){localStorage.removeItem(KEY);location.reload()}}
-
-// ========== start ==========
-if(!S.rot||S.rot.grade!==S.grade||!S.rot.shops||!S.rot.shops.nz)rotate();
-if(!PINS.some(p=>p.id===S.loc))S.loc='hk';
-renderMap();
-const today=new Date().toDateString();
-if(S.day!==today){S.day=today;S.tok+=10;save();renderMap();setTimeout(()=>toast('🎁 '+w('每日禮物 +10 🪙','Daily gift +10 🪙')),600)}
-</script>
-</body>
-</html>
