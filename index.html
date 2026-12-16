@@ -1546,7 +1546,6 @@ const DEF={grade:4,diff:2,lang:'both',n:10,sound:true,tok:0,un:{},cap:{},souv:{}
 let S;try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');S=Object.assign({},DEF,saved,{un:Object.assign({},saved.un)})}catch(e){S=Object.assign({},DEF,{un:{}})}
 if(!Object.keys(S.un).length&&HOME_NEIGHBOR[S.home])S.un[HOME_NEIGHBOR[S.home]]=1;
 
-let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const DIFF=d=>[w('易','Easy'),w('中','Normal'),w('難','Hard')][d-1];
 const open=c=>c.id===S.home||S.un[c.id];
