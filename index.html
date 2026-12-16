@@ -1526,7 +1526,7 @@ function renderMap(){
   const pins=getPins();
   const me=pins.find(p=>p.id===S.loc)||pins[0],stamps=Object.keys(S.cap).length,un=worldList().filter(c=>S.un[c.id]).length,hotC=C.find(c=>c.id===S.rot.hot);
   let h=`<header>${mascot('normal',hat())}<h1>${tx('環遊世界數學','Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button></header>
-  <div class="chips"><span class="chip">${S.lang==='en'?'Year ':'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${hotC.fl} ×2</span></div>
+  <div class="chips"><span class="chip">${S.lang==='en'?'Year ':'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${flagImg(hotC.id,20)} ×2</span></div>
   <div class="mapwrap">${MAPSVG}`;
   pins.forEach(p=>{let b='';
     if(p.t==='ct'){const cs=worldList().filter(c=>c.ct===p.id);b=`<span class="bd g">${cs.filter(c=>S.un[c.id]).length}/${cs.length}</span>`+(hotC.ct===p.id?'<span class="bd">🔥</span>':'')}
