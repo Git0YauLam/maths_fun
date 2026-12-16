@@ -208,6 +208,8 @@ ma|🇲🇦|摩洛哥|Morocco|拉巴特|Rabat|af|100|Salam|🏜️|撒哈拉沙�
 au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo|🥧|肉批|Meat pie
 nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('\n').map(l=>{const f=l.split('|');
   return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
+
+const flagImg=(id,sz=40)=>`<img src="https://flagcdn.com{sz}/${id==='uk'?'gb':id}.png" alt="${id}" style="height:1em;width:auto;vertical-align:-0.12em;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.2)">`;
 const flagImg = (id, w=40) => {
   const code = id === 'uk' ? 'gb' : id;
   return `<img src="https://flagcdn.com{w}/${code}.png" style="vertical-align:middle;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)">`;
@@ -309,10 +311,10 @@ function geoQ(d,c,force){
 
 
   const nm=x=>w(x.zh,x.en),cap=x=>w(x.cz,x.ce),ctn=k=>CT[k][2]+' '+w(CT[k][0],CT[k][1]);
-  const tip=[`${flagImg(c.id,20)} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${flagImg(c.id,20)} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
+  const tip=[`${flagImg(c.id)} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${flagImg(c.id)} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
   const flag=`<div class="flag">${flagImg(c.id,160)}</div>`;
   if(k===0)return{zh:`${c.zh}的首都是？`,en:`What is the capital of ${c.en}?`,v:flag,c:shuffle([c,...oth()].map(cap)),a:cap(c),tip,capOf:c.id};
-  if(k===1)return{zh:`${c.cz}是哪個國家的首都？`,en:`${c.ce} is the capital of which country?`,v:'',c:shuffle([c,...oth()].map(x=>flagImg(x.id,20)+' '+nm(x))),a:flagImg(c.id,20)+' '+nm(c),tip};
+  if(k===1)return{zh:`${c.cz}是哪個國家的首都？`,en:`${c.ce} is the capital of which country?`,v:'',c:shuffle([c,...oth()].map(x=>flagImg(x.id)+' '+nm(x))),a:flagImg(c.id)+' '+nm(c),tip};
   if(k===2){const cs=shuffle(Object.keys(CT).filter(x=>x!==c.ct)).slice(0,3);
     return{zh:`${c.zh}在哪一個洲？`,en:`Which continent is ${c.en} in?`,v:flag,c:shuffle([c.ct,...cs]).map(ctn),a:ctn(c.ct),tip}}
   return{zh:'這是哪個國家的國旗？',en:'Which country has this flag?',v:flag,c:shuffle([c,...oth()].map(nm)),a:nm(c),tip};
@@ -1528,7 +1530,7 @@ function renderMap(){
   const me=pins.find(p=>p.id===S.loc)||pins[0],stamps=Object.keys(S.cap).length,un=worldList().filter(c=>S.un[c.id]).length,hotC=C.find(c=>c.id===S.rot.hot)||C[0];
 
   let h=`<header>${mascot('normal',hat())}<h1>${tx('環遊世界數學','Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button></header>
-  <div class="chips"><span class="chip">${S.lang==='en'?'Year ':'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${flagImg(hotC.id,20)} ×2</span></div>
+  <div class="chips"><span class="chip">${S.lang==='en'?'Year ':'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${flagImg(hotC.id)} ×2</span></div>
   <div class="mapwrap">${MAPSVG}`;
   pins.forEach(p=>{let b='';
     if(p.t==='ct'){const cs=worldList().filter(c=>c.ct===p.id);b=`<span class="bd g">${cs.filter(c=>S.un[c.id]).length}/${cs.length}</span>`+(hotC.ct===p.id?'<span class="bd">🔥</span>':'')}
@@ -1552,7 +1554,7 @@ function openCont(k){
   const cs=worldList().filter(c=>c.ct===k);
   let h=hdr(`${CT[k][2]} ${tx(CT[k][0],CT[k][1])}`,'toMap()')+`<div class="info">🔒 ${w('用代幣買機票，解鎖新國家！','Spend tokens on plane tickets to unlock new countries!')}</div><div class="grid">`;
   cs.forEach(c=>{const lk=!S.un[c.id],price=ticketPrice(c);
-    h+=`<button class="card ${lk?'lockd':''}" onclick="tapCountry('${c.id}')"><div class="ic">${flagImg(c.id,80)}</div><div class="zh">${tx(c.zh,c.en)}</div><div class="st">${lk?'🔒 ✈️ 🪙'+price:S.cap[c.id]?'🛂 '+w(c.cz,c.ce):'🏛️ ❓'}</div>${S.rot.hot===c.id?'<span class="bd">🔥×2</span>':''}</button>`});
+  h+=`<button class="card ${lk?'lockd':''}" onclick="tapCountry('${c.id}')"><div class="ic">${flagImg(c.id,80)}</div><div class="zh">${tx(c.zh,c.en)}</div><div class="st">${lk?'🔒 ✈️ 🪙'+c.p:S.cap[c.id]?'🛂 '+w(c.cz,c.ce):'🏛️ ❓'}</div>${S.rot.hot===c.id?'<span class="bd">🔥×2</span>':''}</button>`});
   $('#place').innerHTML=h+'</div>';show('place');
 }
 function tapCountry(id){
@@ -1561,7 +1563,7 @@ function tapCountry(id){
     const price=ticketPrice(c);
     if(S.tok<price)return toast(w(`機票要 ${price} 🪙，去答題賺代幣吧！`,`The ticket costs ${price} 🪙. Answer questions to earn more!`));
     if(!confirm(w(`用 ${price} 代幣買機票去${c.zh}？`,`Spend ${price} tokens on a ticket to ${c.en}?`)))return;
-    S.tok-=price;S.un[id]=1;save();beep(true);confetti();toast(`✈️ ${flagImg(c.id,20)} ${w('出發！','Let’s go!')}`);
+    S.tok-=c.p;S.un[id]=1;save();beep(true);confetti();toast(`✈️ ${flagImg(c.id)} ${w('出發！','Let’s go!')}`);
   }
   if(here===id)openCountry(id);else startRound([],1,false,{n:1,arrive:id});
 }
@@ -1569,7 +1571,7 @@ function tapCountry(id){
 function openCountry(id){
   const c=C.find(x=>x.id===id),home=c.id===S.home,hot=S.rot.hot===id,m=hot?2:1,ids=S.rot.shops[id]||[];
   if(home)here=S.home;
-  let h=hdr(`${flagImg(c.id,40)} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
+  let h=hdr(`${flagImg(c.id)} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
   h+=`<div class="talk">${mascot('happy',hat())}<div class="bubble">“${c.hi}!” ${home?w('返到屋企啦！','Welcome home!'):w('歡迎來到'+c.zh+'！','Welcome to '+c.en+'!')}</div></div>`;
   if(!home)h+=`<div class="chips" style="margin-top:12px"><span class="chip">🏛️ ${w('首都','Capital')}: ${w(c.cz,c.ce)}</span><span class="chip">${CT[c.ct][2]} ${w(CT[c.ct][0],CT[c.ct][1])}</span><span class="chip">🛂 ${S.cap[id]?'✔':'❓'}</span></div>`;
   h+=`<div class="info">${hot?'🔥 '+w('特別獎勵：代幣 ×2！','Bonus: tokens ×2!')+'<br>':''}${w('揀一個題目。每答啱一題得','Pick a topic. Each correct answer earns')} ${S.diff*m} 🪙</div><div class="grid">`;
@@ -1606,10 +1608,11 @@ function openBag(){
   $('#bag').innerHTML=hdr('🎒 '+tx('我的背包','My bag'),'toMap()')+
   `<div class="qcard"><div id="bagBobo">${mascot('happy',hat())}</div><div class="q">Bobo Lv.${lv()}</div><div class="lvbar"><div style="width:${S.fed%5*20}%"></div></div>
   <div class="qen">${w(`再買 ${left} 樣當地美食就升級，有新帽！`,`Buy ${left} more local foods to level up and get a new hat!`)}</div></div>
-   <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${worldList().length}</div>
-  <div class="stickers">${worldList().map(c=>S.cap[c.id]?`<div class="stk">${flagImg(c.id,40)}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${flagImg(c.id,40)}<small>❓</small></div>`:`<div class="stk lock">${flagImg(c.id,40)}<small>${sm(c)}</small></div>`).join('')}</div></div>
+  <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${worldList().length}</div>
+  <div class="stickers">${worldList().map(c=>S.cap[c.id]?`<div class="stk">${flagImg(c.id,80)}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${flagImg(c.id,80)}<small>❓</small></div>`:`<div class="stk lock">${flagImg(c.id,80)}<small>${sm(c)}</small></div>`).join('')}</div></div>
   <div class="qcard"><div class="q">🎁 ${tx('紀念品','Souvenirs')} ${C.filter(c=>S.souv[c.id]).length} / ${C.length}</div>
-  <div class="stickers">${C.map(c=>S.souv[c.id]?`<div class="stk">${c.se}<small>${S.lang==='en'?c.sen:c.sz}</small></div>`:`<div class="stk lock">❓<small>${flagImg(c.id,20)}</small></div>`).join('')}</div></div>`;
+  <div class="stickers">${C.map(c=>S.souv[c.id]?`<div class="stk">${c.se}<small>${S.lang==='en'?c.sen:c.sz}</small></div>`:`<div class="stk lock">❓<small>${flagImg(c.id,40)}</small></div>`).join('')}</div></div>`;
+
   show('bag');
 }
 
@@ -1686,7 +1689,8 @@ function openSettings(){
   const gOpts=[1,2,3,4,5,6].map(g=>o('grade',g,(S.lang==='en'?'Year ':'P')+g)).join('');
   const dOpts=[1,2,3].map(d=>o('diff',d,DIFF(d)+' 🪙×'+d)).join('');
   const nOpts=[5,10,15].map(n=>o('n',n,n)).join('');
-  const homeOpts=['hk','au','uk','us','sg'].map(id=>{const c=C.find(x=>x.id===id);return o('home',id,flagImg(c.id,20)+' '+w(c.zh,c.en))}).join('');
+  const homeOpts=['hk','au','uk','us','sg'].map(id=>{const c=C.find(x=>x.id===id);return o('home',id,flagImg(c.id)+' '+w(c.zh,c.en))}).join('');
+
   $('#settings').innerHTML=`<header><button class="x" onclick="toMap()">⬅</button><h1>⚙️ ${tx('家長設定','Parent settings')}</h1></header>
   <div class="qcard set">
   <h3>${tx('年級','Grade')}</h3><div class="opts">${gOpts}</div>
