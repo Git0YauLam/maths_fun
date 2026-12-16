@@ -1481,11 +1481,11 @@ for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`
 
 // ========== state ==========
 const KEY='worldMath_v1';
-const DEF={grade:4,diff:2,lang:'both',n:10,sound:true,tok:0,un:{cn:1},cap:{},souv:{},fed:0,st:{},day:'',loc:'hk',rot:null};
+const DEF={grade:4,diff:2,lang:'both',n:10,sound:true,tok:0,un:{cn:1},cap:{},souv:{},fed:0,st:{},day:'',home:'hk',loc:'hk',rot:null};
 let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},DEF)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const DIFF=d=>[w('易','Easy'),w('中','Normal'),w('難','Hard')][d-1];
-const open=c=>c.ct==='hk'||S.un[c.id];
+const open=c=>c.id===S.home||S.un[c.id];
 let G={},walking=false,here='';
 
 function rotate(){
