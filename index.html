@@ -1744,18 +1744,23 @@ function openSettings(){
   show('settings');
 }
 function setOpt(k, v) {
+  const prevHome = S.home;
   S[k] = v;
   if (k === 'grade') rotate();
   if (k === 'home') {
     S.loc = v;
     here = v;
-    const nb = HOME_NEIGHBOR[v];
-    if (nb) S.un[nb] = 1;
+    const oldNb = HOME_NEIGHBOR[prevHome];
+    const newNb = HOME_NEIGHBOR[v];
+    // Remove old starter neighbor if no passport stamp earned there yet
+    if (oldNb && oldNb !== newNb && !S.cap[oldNb]) delete S.un[oldNb];
+    if (newNb) S.un[newNb] = 1;
     rotate();
   }
   save();
   openSettings();
 }
+
 
 function resetAll(){if(confirm('確定要清除所有進度？ Erase all progress?')){localStorage.removeItem(KEY);location.reload()}}
 
