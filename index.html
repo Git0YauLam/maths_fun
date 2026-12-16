@@ -1588,14 +1588,24 @@ function openBag(){
 
 // ========== game ==========
 function startBoss(){startRound(TOPICS.filter(t=>t.g===S.grade).map(t=>t.id),2,true)}
-function startRound(ids,mult,boss,o={}){G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null};show('game');loadQ()}
+function startRound(ids,mult,boss,o={}){G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null,deck:[],lastTid:null};show('game');loadQ()}
+function nextTid(){
+  if(!G.deck.length){
+    G.deck=shuffle(G.ids);
+    if(G.deck.length>1&&G.deck[0]===G.lastTid)[G.deck[0],G.deck[1]]=[G.deck[1],G.deck[0]];
+  }
+  G.lastTid=G.deck.shift();
+  return G.lastTid;
+}
 function makeQ(){
+  const tid0=G.arrive?'geo':nextTid();
   for(let t=0;t<30;t++){try{let q,tid;
     if(G.arrive){const c=C.find(x=>x.id===G.arrive);q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);tid='geo'}
-    else{const tp=TOPICS.find(x=>x.id===pick(G.ids));if(!tp)continue;q=tp.gen(S.diff);tid=tp.id}
+    else{const tp=TOPICS.find(x=>x.id===(t<15?tid0:pick(G.ids)));if(!tp)continue;q=tp.gen(S.diff);tid=tp.id}
     q.tid=tid;const cs=q.c.map(String);if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length)return q}catch(e){console.error(e)}}
   return{zh:'計一計',en:'Add',v:big('25 + 17 = ?'),c:[40,41,42,43],a:42,tip:'25 + 17 = 42',tid:null};
 }
+  
 function loadQ(){if(G.i>=G.n)return finish();G.q=makeQ();G.lock=false;renderQ()}
 function nextQ(){clearTimeout(G.tm);loadQ()}
 function renderQ(){
