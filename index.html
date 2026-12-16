@@ -293,6 +293,7 @@ function geoQ(d,c,force){
   const k=force!==undefined?force:pick(d===1?[0,0,2,3]:[0,1,2,3]);
   const oth=()=>{const same=shuffle(worldList().filter(x=>x.id!==c.id&&x.ct===c.ct)),dif=shuffle(worldList().filter(x=>x.ct!==c.ct));return(d===1?[...dif,...same]:[...same,...dif]).slice(0,3)};
 
+
   const nm=x=>w(x.zh,x.en),cap=x=>w(x.cz,x.ce),ctn=k=>CT[k][2]+' '+w(CT[k][0],CT[k][1]);
   const tip=[`${c.fl} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${c.fl} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
   const flag=`<div class="flag">${c.fl}</div>`;
@@ -1631,5 +1632,68 @@ function answer(i,btn){
   if(G.lock)return;G.lock=true;const q=G.q,ok=String(q.c[i])===String(q.a);
   if(q.tid){const s=S.st[q.tid]||[0,0];s[1]++;if(ok)s[0]++;S.st[q.tid]=s}
   if(ok){G.ok++;G.streak++;let e=S.diff*G.mult;if(G.streak%5===0)e+=3;G.earn+=e;S.tok+=e;fly('+'+e+'🪙',btn);btn.classList.add('ok');beep(true);
+    $('#gMascot').innerHTML=mascot('happy',hat());$('#say').textContent=G.streak%5===0?w(`${G.streak} 連勝！+3 獎勵！`,`${G.streak} in a row! +3 bonus!`):pick(S.lang==='en'?['Great!','Awesome!','Correct!']:['好叻！','正呀！','答啱咗！']);
+    if(G.arrive&&q.capOf===G.arrive&&!S.cap[q.capOf]){S.cap[q.capOf]=1;confetti();toast('🛂 '+w('護照蓋印！','Passport stamped!'))}}
+  else{G.streak=0;btn.classList.add('no');beep(false);
+    $('#choices').querySelectorAll('.ch').forEach(b=>{if(String(q.c[+b.dataset.i])===String(q.a))b.classList.add('ok')});
+    $('#gMascot').innerHTML=mascot('sad',hat());$('#say').textContent=w('唔緊要，睇吓提示！',"That's OK, read the tip!")}
+  $('#combo').textContent=G.streak>=2?'🔥'+G.streak:'';$('#gTok').textContent='🪙 '+S.tok;
+  $('#tip').innerHTML=(ok?'✅ ':'💡 ')+fmt(tipT(q.tip));
+  G.i++;save();$('#bar').style.width=(G.i/G.n*100)+'%';
+  if(ok)G.tm=setTimeout(nextQ,1500);
+  else{const n=$('#next');n.textContent=(G.i>=G.n?(G.arrive?w('入境','Enter'):w('看結果','Results')):w('下一題','Next'))+' ▶';n.style.display='block'}
+}
+function quit(){clearTimeout(G.tm);toMap()}
+function finish(){
+  if(G.arrive){here=G.arrive;save();openCountry(G.arrive);return}
+  const n=G.n,pct=G.ok/n,stars=pct>=.9?3:pct>=.7?2:pct>=.4?1:0;let bonus=0;
+  if(G.ok===n){bonus=5*G.mult;S.tok+=bonus;G.earn+=bonus}
+  rotate();save();
+  const stHtml=[1,2,3].map(i=>`<span class="${i<=stars?'':'dim'}">⭐</span>`).join('');
+  $('#result').innerHTML=`<div class="qcard">${mascot(stars>=2?'happy':'normal',hat())}
+  <div class="bigstars">${stHtml}</div>
+  <div class="q">${w(`答對 ${G.ok} / ${n} 題`,`${G.ok} / ${n} correct`)}</div><div class="earn">+${G.earn} 🪙</div>
+  ${bonus?`<div class="qen">🎯 ${w(`全對獎勵 +${bonus}`,`Full marks bonus +${bonus}`)}</div>`:''}
+  <div class="qen">🔄 ${w('各國的題目已經更新，🔥 雙倍國家亦換咗！','Every country has new topics, and the 🔥 ×2 country has changed!')}</div>
+  <div class="row"><button class="next" onclick="replay()">${w('再玩一次','Play again')}</button><button class="next alt" onclick="toMap()">🗺️ ${w('返回地圖','Map')}</button></div></div>`;
+  show('result');if(stars===3)confetti();beep(true);
+}
+function replay(){startRound(G.ids,G.boss?2:1,G.boss)}
+
+// ========== settings ==========
+function openSettings(){
+  const o=(k,v,l)=>`<button class="opt ${S[k]===v?'on':''}" onclick="setOpt('${k}',${typeof v==='string'?`'${v}'`:v})">${l}</button>`;
+  const rows=TOPICS.filter(t=>t.g===S.grade||t.g===0).map(t=>{const s=S.st[t.id]||[0,0];return{t,s,p:s[1]?s[0]/s[1]:2}}).sort((a,b)=>a.p-b.p);
+  const gOpts=[1,2,3,4,5,6].map(g=>o('grade',g,(S.lang==='en'?'Year ':'P')+g)).join('');
+  const dOpts=[1,2,3].map(d=>o('diff',d,DIFF(d)+' 🪙×'+d)).join('');
+  const nOpts=[5,10,15].map(n=>o('n',n,n)).join('');
+  const homeOpts=['hk','au','uk','us','sg'].map(id=>{const c=C.find(x=>x.id===id);return o('home',id,c.fl+' '+w(c.zh,c.en))}).join('');
+  $('#settings').innerHTML=`<header><button class="x" onclick="toMap()">⬅</button><h1>⚙️ ${tx('家長設定','Parent settings')}</h1></header>
+  <div class="qcard set">
+  <h3>${tx('年級','Grade')}</h3><div class="opts">${gOpts}</div>
+  <h3>${tx('難度','Difficulty')}</h3><div class="opts">${dOpts}</div>
+  <p class="note">${w('越難，每題得到越多代幣。地理題亦會跟難度改變。','Harder questions earn more tokens. Geography questions get harder too.')}</p>
+  <h3>${tx('語言','Language')}</h3><div class="opts">${o('lang','zh','中文')}${o('lang','en','English')}${o('lang','both','中英對照')}</div>
+  <h3>🏠 ${tx('出發地點','Starting location')}</h3><div class="opts">${homeOpts}</div>
+  <h3>${tx('每輪題數','Questions per round')}</h3><div class="opts">${nOpts}</div>
+  <h3>${tx('聲音','Sound')}</h3><div class="opts">${o('sound',true,'🔊 On')}${o('sound',false,'🔇 Off')}</div>
+  <h3>📋 ${tx(`P${S.grade} 學習報告`,`${S.lang==='en'?'Year ':'P'}${S.grade} report`)}</h3><p class="note">${w('最弱的題目排最前','Weakest topics first')}</p>
+  ${rows.map(r=>`<div class="rep"><span>${r.t.ic} ${tx(r.t.zh,r.t.en)}</span><div class="rbar"><div style="width:${r.s[1]?r.p*100:0}%;background:${r.p<.6?'#ff8a8a':r.p<.8?'#ffd23f':'#6ee7a0'}"></div></div><span>${r.s[1]?Math.round(r.p*100)+'% ('+r.s[0]+'/'+r.s[1]+')':'—'}</span></div>`).join('')}
+  <h3>${tx('重設','Reset')}</h3><button class="opt" style="background:#ffd6d6" onclick="resetAll()">🗑️ ${w('清除所有進度','Erase all progress')}</button>
+  </div>`;
+  show('settings');
+}
+function setOpt(k,v){S[k]=v;if(k==='grade')rotate();if(k==='home'){S.loc=v;here=v;rotate()}save();openSettings()}
+function resetAll(){if(confirm('確定要清除所有進度？ Erase all progress?')){localStorage.removeItem(KEY);location.reload()}}
+
+// ========== start ==========
+if(!S.rot||S.rot.grade!==S.grade||!S.rot.shops||!S.rot.shops.nz)rotate();
+if(!getPins().some(p=>p.id===S.loc))S.loc=S.home;
+renderMap();
+const today=new Date().toDateString();
+if(S.day!==today){S.day=today;S.tok+=10;save();renderMap();setTimeout(()=>toast('🎁 '+w('每日禮物 +10 🪙','Daily gift +10 🪙')),600)}
+</script>
+</body>
+</html>
 
 
