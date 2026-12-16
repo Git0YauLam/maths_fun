@@ -208,12 +208,14 @@ ma|🇲🇦|摩洛哥|Morocco|拉巴特|Rabat|af|100|Salam|🏜️|撒哈拉沙�
 au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo|🥧|肉批|Meat pie
 nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('\n').map(l=>{const f=l.split('|');
   return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
-const WORLD=C.filter(c=>c.ct!=='hk');
+const HOMES={hk:[82,40],au:[88,75],uk:[47,20],us:[20,33],sg:[76,49]};
 const CT={as:['亞洲','Asia','🌏',74,22],eu:['歐洲','Europe','🏰',53,20],af:['非洲','Africa','🦒',55,50],na:['北美洲','North America','🗽',22,27],sa:['南美洲','South America','🦙',33,62],oc:['大洋洲','Oceania','🦘',88,68]};
-const PINS=[{id:'hk',ic:'🏠',zh:'香港',en:'Hong Kong',x:82,y:40,t:'home'},
+const worldList=()=>C.filter(c=>c.id!==S.home);
+const getPins=()=>{const hc=C.find(x=>x.id===S.home)||C[0],[hx,hy]=HOMES[hc.id]||[82,40];return[
+  {id:hc.id,ic:'🏠',zh:hc.zh,en:hc.en,x:hx,y:hy,t:'home'},
   ...Object.keys(CT).map(k=>({id:k,ic:CT[k][2],zh:CT[k][0],en:CT[k][1],x:CT[k][3],y:CT[k][4],t:'ct'})),
   {id:'geo',ic:'🌍',zh:'地理挑戰',en:'Geography quiz',x:40,y:40,t:'sp'},
-  {id:'boss',ic:'✈️',zh:'環遊世界挑戰',en:'Around the World',x:70,y:70,t:'boss'}];
+  {id:'boss',ic:'✈️',zh:'環遊世界挑戰',en:'Around the World',x:70,y:70,t:'boss'}]};
 const SOUV=20,FOODP=6;
 const MAPSVG=`<svg class="bg" viewBox="0 0 400 200" preserveAspectRatio="none">
 <rect width="400" height="200" fill="#7cc8f0"/>
