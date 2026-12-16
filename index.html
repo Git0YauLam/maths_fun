@@ -308,10 +308,10 @@ function geoQ(d,c,force){
 
 
   const nm=x=>w(x.zh,x.en),cap=x=>w(x.cz,x.ce),ctn=k=>CT[k][2]+' '+w(CT[k][0],CT[k][1]);
-  const tip=[`${c.fl} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${c.fl} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
-  const flag=`<div class="flag">${c.fl}</div>`;
+  const tip=[`${flagImg(c.id,20)} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${flagImg(c.id,20)} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
+  const flag=`<div class="flag">${flagImg(c.id,160)}</div>`;
   if(k===0)return{zh:`${c.zh}的首都是？`,en:`What is the capital of ${c.en}?`,v:flag,c:shuffle([c,...oth()].map(cap)),a:cap(c),tip,capOf:c.id};
-  if(k===1)return{zh:`${c.cz}是哪個國家的首都？`,en:`${c.ce} is the capital of which country?`,v:'',c:shuffle([c,...oth()].map(x=>x.fl+' '+nm(x))),a:c.fl+' '+nm(c),tip};
+  if(k===1)return{zh:`${c.cz}是哪個國家的首都？`,en:`${c.ce} is the capital of which country?`,v:'',c:shuffle([c,...oth()].map(x=>flagImg(x.id,20)+' '+nm(x))),a:flagImg(c.id,20)+' '+nm(c),tip};
   if(k===2){const cs=shuffle(Object.keys(CT).filter(x=>x!==c.ct)).slice(0,3);
     return{zh:`${c.zh}在哪一個洲？`,en:`Which continent is ${c.en} in?`,v:flag,c:shuffle([c.ct,...cs]).map(ctn),a:ctn(c.ct),tip}}
   return{zh:'這是哪個國家的國旗？',en:'Which country has this flag?',v:flag,c:shuffle([c,...oth()].map(nm)),a:nm(c),tip};
