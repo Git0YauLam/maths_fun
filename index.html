@@ -287,10 +287,12 @@ function pieSVG(it,hide){
 }
 
 // ========== geography ==========
+
 function geoQ(d,c,force){
-  c=c||pick(WORLD);
+  c=c||pick(worldList());
   const k=force!==undefined?force:pick(d===1?[0,0,2,3]:[0,1,2,3]);
-  const oth=()=>{const same=shuffle(WORLD.filter(x=>x.id!==c.id&&x.ct===c.ct)),dif=shuffle(WORLD.filter(x=>x.ct!==c.ct));return(d===1?[...dif,...same]:[...same,...dif]).slice(0,3)};
+  const oth=()=>{const same=shuffle(worldList().filter(x=>x.id!==c.id&&x.ct===c.ct)),dif=shuffle(worldList().filter(x=>x.ct!==c.ct));return(d===1?[...dif,...same]:[...same,...dif]).slice(0,3)};
+
   const nm=x=>w(x.zh,x.en),cap=x=>w(x.cz,x.ce),ctn=k=>CT[k][2]+' '+w(CT[k][0],CT[k][1]);
   const tip=[`${c.fl} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${c.fl} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
   const flag=`<div class="flag">${c.fl}</div>`;
@@ -1479,6 +1481,7 @@ TOPICS.push(
 for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`,en:`P${g} mixed revision`,
   gen(d){return pick(TOPICS.filter(t=>t.g===g&&!t.id.startsWith('rev'))).gen(d)}});
 
+
 // ========== state ==========
 const KEY='worldMath_v1';
 const DEF={grade:4,diff:2,lang:'both',n:10,sound:true,tok:0,un:{cn:1},cap:{},souv:{},fed:0,st:{},day:'',home:'hk',loc:'hk',rot:null};
@@ -1486,6 +1489,7 @@ let S;try{S=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||'{}'))}ca
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const DIFF=d=>[w('易','Easy'),w('中','Normal'),w('難','Hard')][d-1];
 const open=c=>c.id===S.home||S.un[c.id];
+
 let G={},walking=false,here='';
 
 function rotate(){
@@ -1626,4 +1630,6 @@ function renderQ(){
 function answer(i,btn){
   if(G.lock)return;G.lock=true;const q=G.q,ok=String(q.c[i])===String(q.a);
   if(q.tid){const s=S.st[q.tid]||[0,0];s[1]++;if(ok)s[0]++;S.st[q.tid]=s}
+  if(ok){G.ok++;G.streak++;let e=S.diff*G.mult;if(G.streak%5===0)e+=3;G.earn+=e;S.tok+=e;fly('+'+e+'🪙',btn);btn.classList.add('ok');beep(true);
+
 
