@@ -208,8 +208,21 @@ ma|🇲🇦|摩洛哥|Morocco|拉巴特|Rabat|af|100|Salam|🏜️|撒哈拉沙�
 au|🇦🇺|澳洲|Australia|坎培拉|Canberra|oc|80|G'day|🦘|袋鼠|Kangaroo|🥧|肉批|Meat pie
 nz|🇳🇿|新西蘭|New Zealand|威靈頓|Wellington|oc|80|Kia ora|🐑|綿羊|Sheep|🥝|奇異果|Kiwifruit`.split('\n').map(l=>{const f=l.split('|');
   return{id:f[0],fl:f[1],zh:f[2],en:f[3],cz:f[4],ce:f[5],ct:f[6],p:+f[7],hi:f[8],se:f[9],sz:f[10],sen:f[11],fe:f[12],fz:f[13],fen:f[14]}});
+const flagImg = (id, w=40) => {
+  const code = id === 'uk' ? 'gb' : id;
+  return `<img src="https://flagcdn.com{w}/${code}.png" style="vertical-align:middle;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)">`;
+};
 const HOMES={hk:[82,40],au:[88,75],uk:[47,20],us:[20,33],sg:[76,49]};
 const CT={as:['亞洲','Asia','🌏',74,22],eu:['歐洲','Europe','🏰',53,20],af:['非洲','Africa','🦒',55,50],na:['北美洲','North America','🗽',22,27],sa:['南美洲','South America','🦙',33,62],oc:['大洋洲','Oceania','🦘',88,68]};
+
+function ticketPrice(c) {
+  if (c.id === S.home) return 0;
+  const homeObj = C.find(x => x.id === S.home) || C[0];
+  const [x1, y1] = HOMES[homeObj.id] || [CT[homeObj.ct][3], CT[homeObj.ct][4]];
+  const [x2, y2] = HOMES[c.id] || [CT[c.ct][3], CT[c.ct][4]];
+  const dist = Math.hypot(x2 - x1, y2 - y1);
+  return Math.max(10, Math.min(150, Math.round(dist * 1.8 / 10) * 10));
+}
 const worldList=()=>C.filter(c=>c.id!==S.home);
 const getPins=()=>{const hc=C.find(x=>x.id===S.home)||C[0],[hx,hy]=HOMES[hc.id]||[82,40];return[
   {id:hc.id,ic:'🏠',zh:hc.zh,en:hc.en,x:hx,y:hy,t:'home'},
