@@ -1549,35 +1549,25 @@ function go(id){
 function openCont(k){
   const cs=worldList().filter(c=>c.ct===k);
   let h=hdr(`${CT[k][2]} ${tx(CT[k][0],CT[k][1])}`,'toMap()')+`<div class="info">🔒 ${w('用代幣買機票，解鎖新國家！','Spend tokens on plane tickets to unlock new countries!')}</div><div class="grid">`;
-  cs.forEach(c=>{const lk=!S.un[c.id];
-    h+=`<button class="card ${lk?'lockd':''}" onclick="tapCountry('${c.id}')"><div class="ic">${c.fl}</div><div class="zh">${tx(c.zh,c.en)}</div><div class="st">${lk?'🔒 ✈️ 🪙'+c.p:S.cap[c.id]?'🛂 '+w(c.cz,c.ce):'🏛️ ❓'}</div>${S.rot.hot===c.id?'<span class="bd">🔥×2</span>':''}</button>`});
+  cs.forEach(c=>{const lk=!S.un[c.id],price=ticketPrice(c);
+    h+=`<button class="card ${lk?'lockd':''}" onclick="tapCountry('${c.id}')"><div class="ic">${flagImg(c.id,80)}</div><div class="zh">${tx(c.zh,c.en)}</div><div class="st">${lk?'🔒 ✈️ 🪙'+price:S.cap[c.id]?'🛂 '+w(c.cz,c.ce):'🏛️ ❓'}</div>${S.rot.hot===c.id?'<span class="bd">🔥×2</span>':''}</button>`});
   $('#place').innerHTML=h+'</div>';show('place');
 }
 function tapCountry(id){
   const c=C.find(x=>x.id===id);
   if(!S.un[id]){
-    if(S.tok<c.p)return toast(w(`機票要 ${c.p} 🪙，去答題賺代幣吧！`,`The ticket costs ${c.p} 🪙. Answer questions to earn more!`));
-    if(!confirm(w(`用 ${c.p} 代幣買機票去${c.zh}？`,`Spend ${c.p} tokens on a ticket to ${c.en}?`)))return;
-    S.tok-=c.p;S.un[id]=1;save();beep(true);confetti();toast(`✈️ ${c.fl} ${w('出發！','Let’s go!')}`);
+    const price=ticketPrice(c);
+    if(S.tok<price)return toast(w(`機票要 ${price} 🪙，去答題賺代幣吧！`,`The ticket costs ${price} 🪙. Answer questions to earn more!`));
+    if(!confirm(w(`用 ${price} 代幣買機票去${c.zh}？`,`Spend ${price} tokens on a ticket to ${c.en}?`)))return;
+    S.tok-=price;S.un[id]=1;save();beep(true);confetti();toast(`✈️ ${flagImg(c.id,20)} ${w('出發！','Let’s go!')}`);
   }
   if(here===id)openCountry(id);else startRound([],1,false,{n:1,arrive:id});
 }
 function openCountry(id){
   const c=C.find(x=>x.id===id),home=c.id===S.home,hot=S.rot.hot===id,m=hot?2:1,ids=S.rot.shops[id]||[];
   if(home)here=S.home;
-  let h=hdr(`${c.fl} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
-  h+=`<div class="talk">${mascot('happy',hat())}<div class="bubble">“${c.hi}!” ${home?w('返到屋企啦！','Welcome home!'):w('歡迎來到'+c.zh+'！','Welcome to '+c.en+'!')}</div></div>`;
-  if(!home)h+=`<div class="chips" style="margin-top:12px"><span class="chip">🏛️ ${w('首都','Capital')}: ${w(c.cz,c.ce)}</span><span class="chip">${CT[c.ct][2]} ${w(CT[c.ct][0],CT[c.ct][1])}</span><span class="chip">🛂 ${S.cap[id]?'✔':'❓'}</span></div>`;
-  h+=`<div class="info">${hot?'🔥 '+w('特別獎勵：代幣 ×2！','Bonus: tokens ×2!')+'<br>':''}${w('揀一個題目。每答啱一題得','Pick a topic. Each correct answer earns')} ${S.diff*m} 🪙</div><div class="grid">`;
-  ids.forEach(tid=>{const t=TOPICS.find(x=>x.id===tid);if(!t)return;const s=S.st[tid];
-    h+=`<button class="card" onclick="startRound(['${tid}'],${m},false)"><div class="ic">${t.ic}</div><div class="zh">${tx(t.zh,t.en)}</div><div class="st">${s&&s[1]?'✔ '+Math.round(s[0]/s[1]*100)+'%':'NEW ✨'}</div></button>`});
-  h+=`<button class="card mix" onclick="startRound(${JSON.stringify(ids).replace(/"/g,"'")},${m},false)"><div class="ic">🎲</div><div class="zh">${tx('兩樣混合','Mix both')}</div></button></div>`;
-  const own=S.souv[id];
-  h+=`<div class="info">🛍️ ${w('當地特產','Local shop')}</div><div class="grid">
-   <div class="item"><span class="rar">${w('紀念品','Souvenir')}</span><div class="e">${c.se}</div><div class="zh">${tx(c.sz,c.sen)}</div><button class="buy ${own?'own':''}" onclick="buySouv('${id}')">${own?'✔ '+w('已擁有','Owned'):'🪙 '+SOUV}</button></div>
-   <div class="item"><span class="rar" style="background:#ff7b54">${w('當地美食','Local food')}</span><div class="e">${c.fe}</div><div class="zh">${tx(c.fz,c.fen)}</div><button class="buy" onclick="buyFood('${id}')">🪙 ${FOODP}</button></div></div>`;
-  $('#place').innerHTML=h;show('place');
-}
+  let h=hdr(`${flagImg(c.id,40)} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
+
 function noMoney(){toast(w('代幣不夠！去答題賺代幣吧！','Not enough tokens! Answer questions to earn more!'))}
 function buySouv(id){if(S.souv[id])return;const c=C.find(x=>x.id===id);if(S.tok<SOUV)return noMoney();
   S.tok-=SOUV;S.souv[id]=1;save();beep(true);confetti();toast(`${c.se} ${w('買到'+c.sz+'！','You got: '+c.sen+'!')}`);openCountry(id)}
@@ -1600,10 +1590,10 @@ function openBag(){
   $('#bag').innerHTML=hdr('🎒 '+tx('我的背包','My bag'),'toMap()')+
   `<div class="qcard"><div id="bagBobo">${mascot('happy',hat())}</div><div class="q">Bobo Lv.${lv()}</div><div class="lvbar"><div style="width:${S.fed%5*20}%"></div></div>
   <div class="qen">${w(`再買 ${left} 樣當地美食就升級，有新帽！`,`Buy ${left} more local foods to level up and get a new hat!`)}</div></div>
-  <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${worldList().length}</div>
-  <div class="stickers">${worldList().map(c=>S.cap[c.id]?`<div class="stk">${c.fl}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${c.fl}<small>❓</small></div>`:`<div class="stk lock">${c.fl}<small>${sm(c)}</small></div>`).join('')}</div></div>
+   <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${worldList().length}</div>
+  <div class="stickers">${worldList().map(c=>S.cap[c.id]?`<div class="stk">${flagImg(c.id,40)}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${flagImg(c.id,40)}<small>❓</small></div>`:`<div class="stk lock">${flagImg(c.id,40)}<small>${sm(c)}</small></div>`).join('')}</div></div>
   <div class="qcard"><div class="q">🎁 ${tx('紀念品','Souvenirs')} ${C.filter(c=>S.souv[c.id]).length} / ${C.length}</div>
-  <div class="stickers">${C.map(c=>S.souv[c.id]?`<div class="stk">${c.se}<small>${S.lang==='en'?c.sen:c.sz}</small></div>`:`<div class="stk lock">❓<small>${c.fl}</small></div>`).join('')}</div></div>`;
+  <div class="stickers">${C.map(c=>S.souv[c.id]?`<div class="stk">${c.se}<small>${S.lang==='en'?c.sen:c.sz}</small></div>`:`<div class="stk lock">❓<small>${flagImg(c.id,20)}</small></div>`).join('')}</div></div>`;
   show('bag');
 }
 
@@ -1680,7 +1670,7 @@ function openSettings(){
   const gOpts=[1,2,3,4,5,6].map(g=>o('grade',g,(S.lang==='en'?'Year ':'P')+g)).join('');
   const dOpts=[1,2,3].map(d=>o('diff',d,DIFF(d)+' 🪙×'+d)).join('');
   const nOpts=[5,10,15].map(n=>o('n',n,n)).join('');
-  const homeOpts=['hk','au','uk','us','sg'].map(id=>{const c=C.find(x=>x.id===id);return o('home',id,c.fl+' '+w(c.zh,c.en))}).join('');
+  const homeOpts=['hk','au','uk','us','sg'].map(id=>{const c=C.find(x=>x.id===id);return o('home',id,flagImg(c.id,20)+' '+w(c.zh,c.en))}).join('');
   $('#settings').innerHTML=`<header><button class="x" onclick="toMap()">⬅</button><h1>⚙️ ${tx('家長設定','Parent settings')}</h1></header>
   <div class="qcard set">
   <h3>${tx('年級','Grade')}</h3><div class="opts">${gOpts}</div>
