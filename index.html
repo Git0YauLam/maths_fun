@@ -212,6 +212,7 @@ const flagImg = (id, w=40) => {
   const code = id === 'uk' ? 'gb' : id;
   return `<img src="https://flagcdn.com{w}/${code}.png" style="vertical-align:middle;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)">`;
 };
+
 const HOMES={hk:[82,40],au:[88,75],uk:[47,20],us:[20,33],sg:[76,49]};
 const CT={as:['亞洲','Asia','🌏',74,22],eu:['歐洲','Europe','🏰',53,20],af:['非洲','Africa','🦒',55,50],na:['北美洲','North America','🗽',22,27],sa:['南美洲','South America','🦙',33,62],oc:['大洋洲','Oceania','🦘',88,68]};
 
@@ -1563,12 +1564,26 @@ function tapCountry(id){
   }
   if(here===id)openCountry(id);else startRound([],1,false,{n:1,arrive:id});
 }
+
 function openCountry(id){
   const c=C.find(x=>x.id===id),home=c.id===S.home,hot=S.rot.hot===id,m=hot?2:1,ids=S.rot.shops[id]||[];
   if(home)here=S.home;
   let h=hdr(`${flagImg(c.id,40)} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
-
+  h+=`<div class="talk">${mascot('happy',hat())}<div class="bubble">“${c.hi}!” ${home?w('返到屋企啦！','Welcome home!'):w('歡迎來到'+c.zh+'！','Welcome to '+c.en+'!')}</div></div>`;
+  if(!home)h+=`<div class="chips" style="margin-top:12px"><span class="chip">🏛️ ${w('首都','Capital')}: ${w(c.cz,c.ce)}</span><span class="chip">${CT[c.ct][2]} ${w(CT[c.ct][0],CT[c.ct][1])}</span><span class="chip">🛂 ${S.cap[id]?'✔':'❓'}</span></div>`;
+  h+=`<div class="info">${hot?'🔥 '+w('特別獎勵：代幣 ×2！','Bonus: tokens ×2!')+'<br>':''}${w('揀一個題目。每答啱一題得','Pick a topic. Each correct answer earns')} ${S.diff*m} 🪙</div><div class="grid">`;
+  ids.forEach(tid=>{const t=TOPICS.find(x=>x.id===tid);if(!t)return;const s=S.st[tid];
+    h+=`<button class="card" onclick="startRound(['${tid}'],${m},false)"><div class="ic">${t.ic}</div><div class="zh">${tx(t.zh,t.en)}</div><div class="st">${s&&s[1]?'✔ '+Math.round(s[0]/s[1]*100)+'%':'NEW ✨'}</div></button>`});
+  h+=`<button class="card mix" onclick="startRound(${JSON.stringify(ids).replace(/"/g,"'")},${m},false)"><div class="ic">🎲</div><div class="zh">${tx('兩樣混合','Mix both')}</div></button></div>`;
+  const own=S.souv[id];
+  h+=`<div class="info">🛍️ ${w('當地特產','Local shop')}</div><div class="grid">
+   <div class="item"><span class="rar">${w('紀念品','Souvenir')}</span><div class="e">${c.se}</div><div class="zh">${tx(c.sz,c.sen)}</div><button class="buy ${own?'own':''}" onclick="buySouv('${id}')">${own?'✔ '+w('已擁有','Owned'):'🪙 '+SOUV}</button></div>
+   <div class="item"><span class="rar" style="background:#ff7b54">${w('當地美食','Local food')}</span><div class="e">${c.fe}</div><div class="zh">${tx(c.fz,c.fen)}</div><button class="buy" onclick="buyFood('${id}')">🪙 ${FOODP}</button></div></div>`;
+  $('#place').innerHTML=h;show('place');
+}
 function noMoney(){toast(w('代幣不夠！去答題賺代幣吧！','Not enough tokens! Answer questions to earn more!'))}
+
+  
 function buySouv(id){if(S.souv[id])return;const c=C.find(x=>x.id===id);if(S.tok<SOUV)return noMoney();
   S.tok-=SOUV;S.souv[id]=1;save();beep(true);confetti();toast(`${c.se} ${w('買到'+c.sz+'！','You got: '+c.sen+'!')}`);openCountry(id)}
 function buyFood(id){const c=C.find(x=>x.id===id);if(S.tok<FOODP)return noMoney();
