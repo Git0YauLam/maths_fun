@@ -727,10 +727,11 @@ function EXT(id,kinds,keep=.25){
     const ok=kinds.filter(k=>k.lv<=d);
     if(ok.length&&Math.random()>=keep){
       const top=ok.filter(k=>k.lv===d),pool=d>1&&top.length&&Math.random()<.5?top:ok;
-      for(let i=0;i<3;i++){try{const q=pick(pool).f(d);
-        if(q&&q.c&&q.c.length>=2&&q.c.some(x=>String(x)===String(q.a)))return q;console.warn('EXT bad question',id,q)}
+      for(let i=0;i<3;i++){try{const item=pick(pool),q=item.f(d);
+        if(q&&q.c&&q.c.length>=2&&q.c.some(x=>String(x)===String(q.a))){if(item.tag&&!q.tag)q.tag=item.tag;return q}console.warn('EXT bad question',id,q)}
         catch(e){console.warn('EXT error',id,e)}}}
     return old.call(t,d)}}
+
 
 // ===================== P4 =====================
 EXT('mf',[
@@ -893,9 +894,9 @@ EXT('md4',[
  {lv:2,f(){const b=pick([4,5,6,8]),n=b*R(5,15)+R(1,b-1),q=Math.floor(n/b);
   return Q(`${n} 個學生去划艇，每隻艇最多坐 ${b} 人。最少要多少隻艇？`,`${n} students go boating. Each boat holds at most ${b}. What is the least number of boats needed?`,'',CH(q+1,[q,q+2,q-1]),
    [`${n} ÷ ${b} = ${q} 餘 ${n%b}。剩下的 ${n%b} 人也要坐艇，所以要 ${q} + 1 = ${q+1} 隻`,`${n} ÷ ${b} = ${q} R ${n%b}. The ${n%b} left over still need a boat: ${q} + 1 = ${q+1}`])}},
- {lv:2,f(){const b=pick([6,7,8,9]),n=b*R(8,20)+R(1,b-1),q=Math.floor(n/b);
-  return Q(`一條絲帶長 ${n} cm，每 ${b} cm 做一個蝴蝶結。最多可以做多少個？`,`A ribbon is ${n} cm long. Each bow needs ${b} cm. What is the greatest number of bows?`,'',CH(q,[q+1,q-1,n%b]),
-   [`${n} ÷ ${b} = ${q} 餘 ${n%b}，剩下的 ${n%b} cm 不夠做多一個`,`${n} ÷ ${b} = ${q} R ${n%b}. The ${n%b} cm left is not enough for another bow`])}},
+ {lv:2,tag:'md4_cut_floor',f(){const b=pick([6,7,8,9]),n=b*R(8,20)+R(1,b-1),q=Math.floor(n/b),sc=SCEN.cut();
+  return Q(`${sc[0]} ${n} cm，每段剪 ${b} cm，最多可以剪成多少段？`,`${sc[3]} ${n} cm long. Each piece is ${b} cm. How many pieces?`,'',CH(q,[q+1,q-1,n%b]),
+   [`${n} ÷ ${b} = ${q} 餘 ${n%b}，剩下的 ${n%b} cm 不夠再剪一段`,`${n} ÷ ${b} = ${q} R ${n%b}. The ${n%b} cm left is not enough for another piece`])}},
  {lv:3,f(){const h=R(2,8),a=h*100+pick([-1,1])*R(1,9),b=R(3,9),E=h*100*b;
   return Q(`估算 ${a} × ${b}，最接近哪一個？`,`Estimate ${a} × ${b}. Which is closest?`,'',CH(E,[h*b*10,E*10,(h+1)*100*b]),
    [`${a} 約是 ${h*100}；${h*100} × ${b} = ${E}（準確答案 ${a*b}）`,`${a} ≈ ${h*100}; ${h*100} × ${b} = ${E} (exact: ${a*b})`])}},
@@ -1149,8 +1150,8 @@ EXT('fdiv',[
  {lv:1,f(){const[a,b]=xfr(6),n=R(2,5),k=KID();
   return Q(`${k[0]}把 ${a}/${b} L 果汁平均倒入 ${n} 個杯，每杯有多少升？`,`${k[1]} pours ${a}/${b} L of juice equally into ${n} cups. How much is in each cup?`,'',
    CHF(a,b*n,[[a*n,b],[a,b+n],[n,a*b]],' L'),`${a}/${b} ÷ ${n} = ${a}/${b} × 1/${n} = ${XF(a,b*n)} L`)}},
- {lv:2,f(){const[c,e]=xfr(6),N=c*R(1,4),ans=N*e/c;
-  return Q(`一條繩長 ${N} m，每段剪 ${c}/${e} m，可以剪成多少段？`,`A rope is ${N} m long. It is cut into pieces of ${c}/${e} m. How many pieces?`,'',CH(ans,[xr(N*c/e),ans+1,N]),
+ {lv:2,tag:'fdiv_cut_story',f(){const[c,e]=xfr(6),N=c*R(2,5),ans=N*e/c,sc=SCEN.cut();
+  return Q(`${sc[0]} ${N} ${sc[1]} ${c}/${e} ${sc[2]}`,`${sc[3]} ${N} ${sc[4]} ${c}/${e} ${sc[5]}`,'',CH(ans,[xr(N*c/e),ans+1,N]),
    `${N} ÷ ${c}/${e} = ${N} × ${e}/${c} = ${ans}`)}},
  {lv:2,f(){const n=pick([2,3,4,5]);
   return Q(`「÷ 1/${n}」等於下面哪一個？`,`"÷ 1/${n}" is the same as…`,'',OPT(`× ${n}`,`÷ ${n}`,`× 1/${n}`,`− 1/${n}`),
@@ -1535,7 +1536,559 @@ TOPICS.push(
   const t=inc.indexOf(Math.max(...inc)),f=i=>w(`${i+1} 月至 ${i+2} 月`,`${MON[i]} to ${MON[i+1]}`);
   return Q(`哪兩個月之間${T[0]}上升得最多？`,`Between which two months did the ${T[1]} rise the most?`,V,OPT(f(t),...shuffle([0,1,2,3,4]).map(f)),['找向上最斜的一段線','Find the steepest upward line'])}},
 );
+// ===================== EXPANSION PACK v3 (MEGA EXAM BANK & SCENARIOS) =====================
+const SCEN = {
+  cut: () => pick([
+    ['一條絲帶長', 'm，每段剪', 'm，最多可以剪成多少段？', 'A ribbon is', 'm long. Each piece is', 'm. How many pieces?'],
+    ['一條木條長', 'm，每段鋸成', 'm，最多可以鋸成多少段？', 'A wooden plank is', 'm long. Each piece is', 'm. How many pieces?'],
+    ['一卷電線長', 'm，每段剪出', 'm，最多可以剪出多少段？', 'A roll of wire is', 'm long. Each piece is', 'm. How many pieces?'],
+    ['一匹布長', 'm，每件衫用布', 'm，最多可以做多少件衫？', 'A roll of cloth is', 'm long. Each shirt needs', 'm. How many shirts?']
+  ]),
+  pour: () => pick([
+    ['果汁', '個杯，每杯有多少升？', 'juice', 'cups. How much in each cup?'],
+    ['牛奶', '個瓶，每瓶有多少升？', 'milk', 'bottles. How much in each bottle?'],
+    ['豆漿', '個碗，每碗有多少升？', 'soy milk', 'bowls. How much in each bowl?'],
+    ['檸檬茶', '個水壺，每個水壺有多少升？', 'lemon tea', 'jugs. How much in each jug?']
+  ]),
+  pack: () => pick([
+    ['曲奇', '塊，每盒裝', '塊，最少要多少個盒？', 'cookies are packed', 'per box. Least boxes needed?'],
+    ['蛋撻', '個，每盒裝', '個，最少要多少個盒？', 'egg tarts are packed', 'per box. Least boxes needed?'],
+    ['蘋果', '個，每袋裝', '個，最少要多少個袋？', 'apples are packed', 'per bag. Least bags needed?'],
+    ['童軍', '人，每帳篷住', '人，最少要多少個帳篷？', 'scouts sleep', 'per tent. Least tents needed?']
+  ])
+};
 
+// --- P1 & P2 Extra Exam Styles ---
+EXT('as1', [
+  {lv:2, tag:'as1_diff_more', f(){const a=R(8,18),b=R(2,a-2),k=KID();
+    return Q(`${k[0]}有 ${a} 粒糖，妹妹比他少 ${b} 粒。妹妹有多少粒？`,`${k[1]} has ${a} sweets. Sister has ${b} fewer. How many does sister have?`,'',
+      CH(a-b,[a+b,b,a-b+1]),`${a} − ${b} = ${a-b}`)}},
+  {lv:3, tag:'as1_3add', f(){const a=R(2,7),b=R(2,7),c=R(2,6);
+    return Q('計一計','Add all three',big(`${a} + ${b} + ${c} = ?`),CH(a+b+c,[a+b,a+b+c+1,a+b+c-1]),`${a} + ${b} = ${a+b}，再加 ${c} = ${a+b+c}`)}}
+]);
+
+EXT('mul2', [
+  {lv:2, tag:'mul2_story_grp', f(){const g=R(3,8),n=pick([2,3,4,5,10]),it=pick([
+    ['碟','隻餃子','plates','dumplings'],['盒','枝顏色筆','boxes','colour pencils'],['袋','個橙','bags','oranges'],['輛單車','個輪子','bicycles','wheels']
+  ]);
+    return Q(`有 ${g} ${it[0]}，每${it[0]}有 ${n} ${it[1]}，共有多少${it[1]}？`,`There are ${g} ${it[2]} with ${n} ${it[3]} each. How many ${it[3]} altogether?`,'',
+      CH(g*n,[g+n,g*n+n,g*n-n]),`${n} × ${g} = ${g*n}`)}},
+  {lv:3, tag:'mul2_twostep', f(){const a=R(2,6),b=R(3,8),c=R(2,15);
+    return Q(`媽媽買了 ${a} 盒蛋，每盒 ${b} 隻，煮早餐用了 ${c} 隻，還剩多少隻？`,`Mum buys ${a} boxes of ${b} eggs and uses ${c} for breakfast. How many eggs are left?`,'',
+      CH(a*b-c,[a*b+c,a*b,a+b-c]),`${a} × ${b} = ${a*b}；${a*b} − ${c} = ${a*b-c}`)}}
+]);
+
+// --- P3 & P4 Extra Exam Styles ---
+EXT('md4', [
+  {lv:2, tag:'md4_pack_ceil', f(){const b=pick([4,6,8,9]),q=R(6,18),r=R(1,b-1),n=b*q+r,sc=SCEN.pack();
+    return Q(`有 ${sc[0]} ${n} ${sc[1]} ${b} ${sc[2]}`,`${n} ${sc[3]} ${b} ${sc[4]}`,'',
+      CH(q+1,[q,q+2,r]),[`${n} ÷ ${b} = ${q} 餘 ${r}，餘下的也要裝好，所以要 ${q+1} 個`,`${n} ÷ ${b} = ${q} R ${r}. Leftovers need a container too: ${q+1}`])}},
+  {lv:3, tag:'md4_cut_floor', f(){const b=pick([6,7,8,9,12]),q=R(8,22),r=R(1,b-1),n=b*q+r,sc=SCEN.cut();
+    return Q(`${sc[0]} ${n} cm，每段剪 ${b} cm，最多可以剪成多少段？`,`${sc[3]} ${n} cm long. Each piece is ${b} cm. How many pieces?`,'',
+      CH(q,[q+1,q-1,r]),[`${n} ÷ ${b} = ${q} 餘 ${r}，餘下的 ${r} cm 不夠再剪一段`,`${n} ÷ ${b} = ${q} R ${r}. The ${r} cm left is not enough for another piece`])}},
+  {lv:3, tag:'md4_assoc', f(){const a=pick([25,50]),b=a===25?4:2,c=R(13,49);
+    return Q('用速算法計算','Multiply smartly',big(`${a} × ${c} × ${b} = ?`),CH(a*b*c,[a*c+b,a*b*c+100,a*b*c-100]),
+      [`先計 ${a} × ${b} = ${a*b}，再乘 ${c} = ${a*b*c}`,`Do ${a} × ${b} = ${a*b} first, then × ${c} = ${a*b*c}`])}}
+]);
+
+EXT('peri', [
+  {lv:2, tag:'peri_wire', f(){const W=R(6,14),H=R(3,W-1),P=2*(W+H),s=P/4;
+    if(P%4!==0)throw 0;
+    return Q(`用一條鐵線剛好圍成一個長 ${W} cm、闊 ${H} cm 的長方形。如果改圍成一個正方形，正方形的邊長是多少？`,
+      `A wire makes a ${W} cm × ${H} cm rectangle. If reshaped into a square, what is the square's side length?`,'',
+      CH(s,[P,W+H,s+2],' cm'),[`鐵線長 = (${W} + ${H}) × 2 = ${P} cm；正方形邊長 = ${P} ÷ 4 = ${s} cm`,`Wire = (${W} + ${H}) × 2 = ${P} cm; square side = ${P} ÷ 4 = ${s} cm`])}},
+  {lv:3, tag:'peri_lshape', f(){const W=R(8,14),H=R(6,10),w1=R(2,4),h1=R(2,3),A=W*H-w1*h1;
+    return Q(`大長方形長 ${W} cm、闊 ${H} cm，從中剪去一個長 ${w1} cm、闊 ${h1} cm 的小長方形，剩下部分面積是多少？`,
+      `A ${w1} cm × ${h1} cm rectangle is cut out of a ${W} cm × ${H} cm rectangle. What is the remaining area?`,'',
+      CH(A,[W*H,W*H+w1*h1,A+w1],' cm²'),`${W} × ${H} − ${w1} × ${h1} = ${W*H} − ${w1*h1} = ${A} cm²`)}}
+]);
+
+// --- P5 & P6 Extra Exam Styles ---
+EXT('fdiv', [
+  {lv:1, tag:'fdiv_pour', f(){const[a,b]=xfr(6),n=R(2,5),k=KID(),sc=SCEN.pour();
+    return Q(`${k[0]}把 ${a}/${b} L ${sc[0]}平均倒入 ${n} ${sc[1]}`,`${k[1]} pours ${a}/${b} L of ${sc[2]} equally into ${n} ${sc[3]}`,'',
+      CHF(a,b*n,[[a*n,b],[a,b+n],[n,a*b]],' L'),`${a}/${b} ÷ ${n} = ${a}/${b} × 1/${n} = ${XF(a,b*n)} L`)}},
+  {lv:2, tag:'fdiv_cut_story', f(){const[c,e]=xfr(6),N=c*R(2,5),ans=N*e/c,sc=SCEN.cut();
+    return Q(`${sc[0]} ${N} ${sc[1]} ${c}/${e} ${sc[2]}`,`${sc[3]} ${N} ${sc[4]} ${c}/${e} ${sc[5]}`,'',
+      CH(ans,[xr(N*c/e),ans+1,N]),`${N} ÷ ${c}/${e} = ${N} × ${e}/${c} = ${ans}`)}},
+  {lv:3, tag:'fdiv_rem_pack', f(){const[c,e]=xfr(5),N=c*R(2,4)+1,q=Math.floor(N*e/c);
+    return Q(`有 ${N} kg 麵粉，每袋裝 ${c}/${e} kg，最多可以裝滿多少袋？`,`There is ${N} kg of flour. Each bag holds ${c}/${e} kg. How many full bags can be filled?`,'',
+      CH(q,[q+1,q-1,N]),[`${N} ÷ ${c}/${e} = ${XF(N*e,c)}，取整數部分 = ${q} 袋`,`${N} ÷ ${c}/${e} = ${XF(N*e,c)}, whole bags = ${q}`])}}
+]);
+
+EXT('pct', [
+  {lv:2, tag:'pct_remain', f(){const N=R(4,12)*20,p=pick([15,20,25,30,35,40]),rem=N*(100-p)/100,k=KID();
+    return Q(`一本書有 ${N} 頁，${k[0]}已看了 ${p}%，還有多少頁未看？`,`A book has ${N} pages. ${k[1]} read ${p}%. How many pages are left?`,'',
+      CH(rem,[N*p/100,N-p,rem+10]),[`未看佔 100% − ${p}% = ${100-p}%；${N} × ${100-p}% = ${rem} 頁`,`Left: 100% − ${p}% = ${100-p}%; ${N} × ${100-p}% = ${rem} pages`])}},
+  {lv:3, tag:'pct_profit', f(){const cost=R(4,15)*20,p=pick([10,20,25,50]),sell=cost*(100+p)/100;
+    return Q(`玩具來貨價 $${cost}，店東以盈利 ${p}% 售出，售價是多少？`,`A toy costs $${cost} and is sold at a ${p}% profit. What is the selling price?`,'',
+      CH(sell,[cost*p/100,cost*(100-p)/100,cost+p],M$),`$${cost} × (1 + ${p}%) = $${sell}`)}}
+]);
+
+// --- Brand New Exam Topics Across Grades ---
+TOPICS.push(
+  {id:'sym5', g:5, ic:'🦋', zh:'對稱圖形', en:'Symmetry', gen(d){
+    const F=[
+      ['正方形有多少條對稱軸？','How many lines of symmetry does a square have?','4',['2','1','0']],
+      ['長方形（非正方形）有多少條對稱軸？','How many lines of symmetry does a non-square rectangle have?','2',['4','1','0']],
+      ['等邊三角形有多少條對稱軸？','How many lines of symmetry does an equilateral triangle have?','3',['1','2','6']],
+      ['圓形有多少條對稱軸？','How many lines of symmetry does a circle have?',w('無限多條','Infinitely many'),['1','2','4']],
+      ['平行四邊形（一般）有多少條對稱軸？','How many lines of symmetry does a general parallelogram have?','0',['2','1','4']],
+      ['等腰三角形有多少條對稱軸？','How many lines of symmetry does an isosceles triangle have?','1',['2','3','0']]
+    ];
+    const idx=R(0,d===1?2:5),f=F[idx];
+    return {tag:'sym5_'+idx,...Q(f[0],f[1],'',OPT(f[2],...f[3]),[`答案：${f[2]}`,`Answer: ${f[2]}`])};
+  }},
+  {id:'area6', g:6, ic:'🟢', zh:'圓面積', en:'Area of circles', gen(d){
+    const r=R(2,d===1?8:15),pi='（π = 3.14）',pe=' (π = 3.14)',cm2=x=>x+' cm²';
+    if(d===1||Math.random()<.5){
+      const A=xr(3.14*r*r);
+      return {tag:'area6_r',...Q(`圓的半徑是 ${r} cm，面積是多少？${pi}`,`A circle has radius ${r} cm. What is its area?${pe}`,circleSVG(r+' cm',true),
+        CH(A,[xr(6.28*r),xr(3.14*r),xr(3.14*r*2)],cm2),`3.14 × ${r} × ${r} = ${A} cm²`)};
+    }
+    const dia=r*2,A=xr(3.14*r*r);
+    return {tag:'area6_d',...Q(`圓的直徑是 ${dia} cm，面積是多少？${pi}`,`A circle has diameter ${dia} cm. What is its area?${pe}`,circleSVG(dia+' cm',false),
+      CH(A,[xr(3.14*dia*dia),xr(3.14*dia),xr(6.28*r)],cm2),[`半徑 = ${dia} ÷ 2 = ${r} cm；面積 = 3.14 × ${r} × ${r} = ${A} cm²`,`Radius = ${dia} ÷ 2 = ${r} cm; area = 3.14 × ${r} × ${r} = ${A} cm²`])};
+  }},
+  {id:'vol6', g:6, ic:'🛢️', zh:'柱體體積與容量', en:'Prisms & capacity', gen(d){
+    const B=R(15,50),h=R(4,12),V=B*h;
+    if(d===1||Math.random()<.5){
+      return {tag:'vol6_base',...Q(`角柱的底面積是 ${B} cm²，高是 ${h} cm，體積是多少？`,`A prism has base area ${B} cm² and height ${h} cm. What is its volume?`,'',
+        CH(V,[B+h,V*2,Math.round(V/2)],' cm³'),`柱體體積 = 底面積 × 高 = ${B} × ${h} = ${V} cm³`)};
+    }
+    const l=R(2,5)*10,wd=R(2,4)*10,H=R(2,4)*10,lit=R(2,Math.floor(l*wd*H/1000)-1),dep=xr(lit*1000/(l*wd));
+    return {tag:'vol6_depth',...Q(`長方體水箱長 ${l} cm、闊 ${wd} cm，倒入 ${lit} L 水後，水深是多少 cm？`,`A tank is ${l} cm × ${wd} cm. ${lit} L of water is poured in. What is the water depth in cm?`,'',
+      CH(dep,[dep*10,lit/(l*wd),dep+5],' cm'),[`${lit} L = ${lit*1000} cm³；水深 = ${lit*1000} ÷ (${l} × ${wd}) = ${dep} cm`,`${lit} L = ${lit*1000} cm³; depth = ${lit*1000} ÷ (${l} × ${wd}) = ${dep} cm`])};
+  }}
+);
+
+// ===================== EXPANSION PACK v4 (IXL / EXAM DEPTH & VISUAL SVGs) =====================
+function lShapeSVG(W, H, w1, h1) {
+  const sc = Math.min(200 / W, 130 / H), wd = W * sc, ht = H * sc, cw = w1 * sc, ch = h1 * sc;
+  const x = 170 - wd / 2, y = 100 - ht / 2;
+  const pts = `${x},${y} ${x + wd - cw},${y} ${x + wd - cw},${y + ch} ${x + wd},${y + ch} ${x + wd},${y + ht} ${x},${y + ht}`;
+  return `<svg viewBox="0 0 340 205" class="fig">
+    <polygon points="${pts}" fill="#ffe08a" stroke="#2d2357" stroke-width="3"/>
+    <text x="${x + wd / 2}" y="${y + ht + 22}" text-anchor="middle" font-size="16" font-weight="bold">${W} cm</text>
+    <text x="${x - 8}" y="${y + ht / 2 + 5}" text-anchor="end" font-size="16" font-weight="bold">${H} cm</text>
+    <text x="${x + wd - cw / 2}" y="${y + ch - 6}" text-anchor="middle" font-size="14" font-weight="bold" fill="#e74c3c">${w1} cm</text>
+    <text x="${x + wd - cw + 6}" y="${y + ch / 2 + 4}" text-anchor="start" font-size="14" font-weight="bold" fill="#e74c3c">${h1} cm</text>
+  </svg>`;
+}
+
+function borderSVG(W, H, w1, h1) {
+  const sc = Math.min(210 / W, 130 / H), wd = W * sc, ht = H * sc, iw = w1 * sc, ih = h1 * sc;
+  const x = 170 - wd / 2, y = 95 - ht / 2, ix = 170 - iw / 2, iy = 95 - ih / 2;
+  return `<svg viewBox="0 0 340 200" class="fig">
+    <rect x="${x}" y="${y}" width="${wd}" height="${ht}" fill="#ff8fb1" stroke="#2d2357" stroke-width="3"/>
+    <rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" fill="#fff" stroke="#2d2357" stroke-width="2.5"/>
+    <text x="170" y="${y + ht + 22}" text-anchor="middle" font-size="15" font-weight="bold">${W} m × ${H} m</text>
+    <text x="170" y="${iy + ih / 2 + 5}" text-anchor="middle" font-size="14" font-weight="bold" fill="#1f6fb2">${w1} m × ${h1} m</text>
+  </svg>`;
+}
+
+function netSVG(type) {
+  // 0: cube cross net, 1: triangular prism net, 2: square pyramid net
+  const st = 'fill="#c9f2d8" stroke="#2d2357" stroke-width="2.5"';
+  if (type === 0) {
+    return `<svg viewBox="0 0 260 180" class="fig">
+      <rect x="75" y="15" width="36" height="36" ${st}/><rect x="75" y="51" width="36" height="36" ${st}/>
+      <rect x="75" y="87" width="36" height="36" ${st}/><rect x="75" y="123" width="36" height="36" ${st}/>
+      <rect x="39" y="51" width="36" height="36" ${st}/><rect x="111" y="51" width="36" height="36" ${st}/>
+    </svg>`;
+  }
+  if (type === 1) {
+    return `<svg viewBox="0 0 260 180" class="fig">
+      <rect x="65" y="55" width="40" height="70" ${st}/><rect x="105" y="55" width="40" height="70" ${st}/><rect x="145" y="55" width="40" height="70" ${st}/>
+      <polygon points="105,55 145,55 125,20" ${st}/><polygon points="105,125 145,125 125,160" ${st}/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 240 190" class="fig">
+    <rect x="95" y="70" width="50" height="50" ${st}/>
+    <polygon points="95,70 145,70 120,25" ${st}/><polygon points="95,120 145,120 120,165" ${st}/>
+    <polygon points="95,70 95,120 50,95" ${st}/><polygon points="145,70 145,120 190,95" ${st}/>
+  </svg>`;
+}
+
+// --- P1 & P2 Extra Exam Styles ---
+EXT('mo1', [
+  {lv:2, tag:'mo1_octo', f(){const bal=R(15,45),fare=R(4,12);
+    return Q(`八達通卡原有 $${bal}，搭港鐵用了 $${fare}，卡內還剩多少錢？`,`An Octopus card has $${bal}. A train ride costs $${fare}. How much is left on the card?`,'',
+      CH(bal-fare,[bal+fare,bal-fare+1,bal-fare-1],M$),`$${bal} − $${fare} = $${bal-fare}`)}},
+  {lv:3, tag:'mo1_afford', f(){const p=R(15,28),have=R(8,p-3);
+    return Q(`玩具車賣 $${p}，小明只有 $${have}，還差多少錢才夠買？`,`A toy car costs $${p}. Siu Ming has $${have}. How much more money does he need?`,'',
+      CH(p-have,[p+have,p-have+1,have],M$),`$${p} − $${have} = $${p-have}`)}}
+]);
+
+EXT('tm2', [
+  {lv:2, tag:'tm2_act_dur', f(){const h=R(8,11),m1=pick([0,15,30]),du=pick([25,35,40,45]),tot=m1+du,h2=h+Math.floor(tot/60),m2=tot%60;
+    return Q(`數學課在 ${jT(h,m1)} 開始，上課 ${du} 分鐘，幾點下課？`,`Maths starts at ${jT(h,m1)} and lasts ${du} minutes. What time does it end?`,jClock(h,m1),
+      OPT(jT(h2,m2),jT(h,m1),jT(h2,(m2+15)%60),jT((h2%12)+1,m2)),[`${jT(h,m1)} 加 ${du} 分鐘 = ${jT(h2,m2)}`,`${jT(h,m1)} + ${du} min = ${jT(h2,m2)}`])}}
+]);
+
+// --- P3 & P4 Extra Exam Styles ---
+EXT('wt3', [
+  {lv:2, tag:'wt3_diff_unit', f(){const kg=R(2,5),g=R(2,8)*100,diff=kg*1000-g;
+    return Q(`西瓜重 ${kg} kg，哈密瓜重 ${g} g，兩者相差多少 g？（注意單位）`,`A watermelon weighs ${kg} kg and a melon weighs ${g} g. What is the difference in g?`,'',
+      CH(diff,[kg*100-g,kg+g,diff+100],' g'),[`先把 ${kg} kg 化成 ${kg*1000} g；${kg*1000} − ${g} = ${diff} g`,`Convert ${kg} kg = ${kg*1000} g first; ${kg*1000} − ${g} = ${diff} g`])}}
+]);
+
+EXT('peri', [
+  {lv:3, tag:'peri_lshape_vis', f(){const W=R(9,15),H=R(7,12),w1=R(3,5),h1=R(2,4),A=W*H-w1*h1;
+    return Q('求這個 L 形圖形的面積。','Find the area of this L-shape.',lShapeSVG(W,H,w1,h1),
+      CH(A,[W*H,W*H+w1*h1,2*(W+H)],' cm²'),[`填補法：大長方形 ${W} × ${H} = ${W*H}，減去缺口 ${w1} × ${h1} = ${w1*h1} → ${A} cm²`,`Big rectangle ${W} × ${H} = ${W*H} minus cutout ${w1} × ${h1} = ${w1*h1} → ${A} cm²`])}},
+  {lv:3, tag:'peri_border_vis', f(){const W=R(10,16),H=R(8,12),w1=W-4,h1=H-4,A=W*H-w1*h1;
+    return Q('花圃周圍鋪了一條小路（粉紅色部分），求小路的面積。','Find the area of the pink path around the garden.',borderSVG(W,H,w1,h1),
+      CH(A,[W*H,w1*h1,A+10],' m²'),[`外圍面積 ${W} × ${H} = ${W*H} m²，減去中間花圃 ${w1} × ${h1} = ${w1*h1} m² → ${A} m²`,`Outer ${W} × ${H} = ${W*H} m² minus inner ${w1} × ${h1} = ${w1*h1} m² → ${A} m²`])}}
+]);
+
+// --- P5 & P6 Extra Exam Styles ---
+EXT('solid5', [
+  {lv:2, tag:'sol5_net_vis', f(){const t=R(0,2),ans=[w('正方體','Cube'),w('三角柱','Triangular prism'),w('四角錐','Square-based pyramid')][t];
+    return Q('這個摺紙圖樣可以摺成什麼立體？','Which 3D shape does this net fold into?',netSVG(t),
+      OPT(ans,w('正方體','Cube'),w('三角柱','Triangular prism'),w('四角錐','Square-based pyramid'),w('圓柱','Cylinder')),
+      [`數一數面的形狀和數量 → ${ans}`,`Count the faces and their shapes → ${ans}`])}}
+]);
+
+EXT('spd', [
+  {lv:3, tag:'spd_meet', f(){const v1=R(40,60),v2=R(30,50),t=R(2,4),dist=(v1+v2)*t;
+    return Q(`甲、乙兩車同時從相距 ${dist} km 的兩地相向而行，甲車速率 ${v1} km/h，乙車速率 ${v2} km/h，多少小時後相遇？`,
+      `Two cars start ${dist} km apart and drive towards each other at ${v1} km/h and ${v2} km/h. After how many hours do they meet?`,'',
+      CH(t,[Math.round(dist/v1),t+1,t+2],x=>x+' '+w('小時','hours')),
+      [`兩車每小時共行 ${v1} + ${v2} = ${v1+v2} km；${dist} ÷ ${v1+v2} = ${t} 小時`,`Combined speed = ${v1} + ${v2} = ${v1+v2} km/h; ${dist} ÷ ${v1+v2} = ${t} hours`])}}
+]);
+
+// --- New Curriculum Topics ---
+TOPICS.push(
+  {id:'pic2', g:2, ic:'📊', zh:'象形圖', en:'Pictograms', gen(d){
+    const it=pick(XSETS),unit=d===1?1:pick([2,5]),cnt=it.map(()=>R(1,6)),vals=cnt.map(x=>x*unit),j=R(0,3);
+    const vis=`<div style="text-align:left;display:inline-block;font-size:18px;line-height:1.7">${it.map((x,i)=>`${w(x[1],x[2])}：${x[0].repeat(cnt[i])}`).join('<br>')}</div><div class="qen">${w(`每個圖案代表 ${unit} 人`,`Each symbol = ${unit} people`)}</div>`;
+    if(Math.random()<.5){
+      return {tag:'pic2_read',...Q(`喜歡${it[j][1]}的有多少人？`,`How many people like ${it[j][2]}?`,vis,
+        CH(vals[j],[cnt[j],vals[j]+unit,vals[j]-unit]),[`${cnt[j]} 個圖案 × ${unit} = ${vals[j]} 人`,`${cnt[j]} symbols × ${unit} = ${vals[j]} people`])};
+    }
+    const tot=vals.reduce((a,b)=>a+b,0);
+    return {tag:'pic2_tot',...Q('一共有多少人？','How many people altogether?',vis,
+      CH(tot,[cnt.reduce((a,b)=>a+b,0),tot+unit,tot-unit]),[`共有 ${cnt.reduce((a,b)=>a+b,0)} 個圖案 × ${unit} = ${tot} 人`,`${cnt.reduce((a,b)=>a+b,0)} symbols × ${unit} = ${tot} people`])};
+  }},
+  {id:'rom4', g:4, ic:'🏛️', zh:'羅馬數字', en:'Roman numerals', gen(d){
+    const pairs=d===1?[[4,'IV'],[6,'VI'],[9,'IX'],[11,'XI'],[14,'XIV'],[19,'XIX'],[20,'XX']]
+      :d===2?[[24,'XXIV'],[29,'XXIX'],[35,'XXXV'],[40,'XL'],[44,'XLIV'],[49,'XLIX'],[50,'L']]
+      :[[58,'LVIII'],[64,'LXIV'],[79,'LXXIX'],[85,'LXXXV'],[90,'XC'],[94,'XCIV'],[99,'XCIX']];
+    const [num,rom]=pick(pairs),allR=shuffle(pairs.map(x=>x[1])).slice(0,4);
+    if(!allR.includes(rom))allR[0]=rom;
+    if(Math.random()<.5){
+      return {tag:'rom4_n2r',...Q(`把 ${num} 寫成羅馬數字。`,`Write ${num} in Roman numerals.`,big(num),OPT(rom,...allR),
+        ['I=1, V=5, X=10, L=50, C=100（左減右加）','I=1, V=5, X=10, L=50, C=100 (subtract when smaller is on the left)'])};
+    }
+    return {tag:'rom4_r2n',...Q(`羅馬數字 ${rom} 代表多少？`,`What number is ${rom}?`,big(rom),CH(num,[num+1,num-1,num+10]),
+      [`${rom} = ${num}`,`${rom} = ${num}`])};
+  }}
+);
+
+// ===================== EXPANSION PACK v5 (P3 FRACTIONS + P1–P6 MEGA EXAM BANK) =====================
+function fracCircleSVG(n, k) {
+  let s = '<svg viewBox="0 0 180 180" class="shape">';
+  for (let i = 0; i < n; i++) {
+    const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / n;
+    const x0 = 90 + 75 * Math.cos(a0), y0 = 90 + 75 * Math.sin(a0);
+    const x1 = 90 + 75 * Math.cos(a1), y1 = 90 + 75 * Math.sin(a1);
+    const large = (1 / n) > 0.5 ? 1 : 0;
+    s += `<path d="M90 90 L${x0} ${y0} A75 75 0 ${large} 1 ${x1} ${y1} Z" fill="${i < k ? '#4fb3ff' : '#fff'}" stroke="#2d2357" stroke-width="2.5"/>`;
+  }
+  return s + '</svg>';
+}
+
+function fracSetSVG(e, tot, col) {
+  let items = '';
+  for (let i = 0; i < tot; i++) {
+    items += `<span style="display:inline-block;padding:4px 6px;margin:3px;border-radius:10px;background:${i < col ? '#ffd23f' : '#eef3f8'};border:2px solid ${i < col ? '#e74c3c' : '#ccc'};font-size:28px">${e}</span>`;
+    if ((i + 1) % 5 === 0) items += '<br>';
+  }
+  return `<div style="margin:6px 0">${items}</div>`;
+}
+
+// --- Expand P3 Fractions (fr3) to 11+ distinct styles ---
+EXT('fr3', [
+  {lv: 1, tag: 'fr3_circle', f(d) {
+    const n = pick(D(d, [[3, 4], [5, 6, 8], [6, 8, 10]])), k = R(1, n - 1);
+    return Q('圓形塗色部分佔全圓的幾分之幾？', 'What fraction of the circle is shaded?', fracCircleSVG(n, k),
+      OPT(`${k}/${n}`, `${n - k}/${n}`, `${n}/${k}`, `1/${n}`),
+      [`圓形平均分成 ${n} 份，塗色有 ${k} 份 → ${k}/${n}`, `${n} equal slices, ${k} shaded → ${k}/${n}`]);
+  }},
+  {lv: 1, tag: 'fr3_unshaded', f(d) {
+    const n = R(3, D(d, [5, 8, 10])), k = R(1, n - 1), un = n - k;
+    return Q('「沒有」塗色的部分佔全條的幾分之幾？', 'What fraction of the bar is NOT shaded?', jBar(n, k),
+      OPT(`${un}/${n}`, `${k}/${n}`, `${n}/${un}`, `1/${n}`),
+      [`共有 ${n} 份，塗了 ${k} 份，沒塗色的有 ${n} − ${k} = ${un} 份 → ${un}/${n}`, `${n} parts total, ${k} shaded, so ${n} − ${k} = ${un} unshaded → ${un}/${n}`]);
+  }},
+  {lv: 2, tag: 'fr3_set_frac', f() {
+    const tot = pick([4, 5, 6, 8, 10]), col = R(1, tot - 1), e = pick(['🍎', '⭐', '🎈', '🍪', '🐥']);
+    return Q(`有黃框的 ${e} 佔全部的幾分之幾？`, `What fraction of the ${e} have a yellow box?`, fracSetSVG(e, tot, col),
+      OPT(`${col}/${tot}`, `${tot - col}/${tot}`, `${tot}/${col}`, `1/${tot}`),
+      [`全部共有 ${tot} 個，有黃框的有 ${col} 個 → ${col}/${tot}`, `${tot} altogether and ${col} highlighted → ${col}/${tot}`]);
+  }},
+  {lv: 2, tag: 'fr3_set_num', f() {
+    const b = pick([2, 3, 4, 5]), mult = R(2, 4), tot = b * mult, a = R(1, b - 1), ans = mult * a;
+    return Q(`一盒朱古力有 ${tot} 粒，小明吃了全盒的 ${a}/${b}，他吃了多少粒？`,
+      `A box has ${tot} chocolates. Siu Ming eats ${a}/${b} of them. How many did he eat?`, '',
+      CH(ans, [mult, tot - ans, a], ' 粒'),
+      [`把 ${tot} 粒平均分成 ${b} 份，每份 ${tot} ÷ ${b} = ${mult} 粒；${a} 份就是 ${mult} × ${a} = ${ans} 粒`, `Split ${tot} into ${b} equal groups (${tot} ÷ ${b} = ${mult} each); ${a} groups = ${mult} × ${a} = ${ans}`]);
+  }},
+  {lv: 2, tag: 'fr3_equiv_bar', f() {
+    const [a, b] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]]), m = pick([2, 3]);
+    return Q(`塗色部分除了表示 ${a}/${b}，還等於下面哪一個分數？`, `Besides ${a}/${b}, which fraction equals the shaded part?`, jBar(b, a),
+      OPT(`${a * m}/${b * m}`, `${a + 1}/${b + 1}`, `${a * m}/${b}`, `${a}/${b * m}`),
+      [`把每份再細分成 ${m} 小份：${a}/${b} = ${a * m}/${b * m}`, `Split each part into ${m} smaller parts: ${a}/${b} = ${a * m}/${b * m}`]);
+  }},
+  {lv: 3, tag: 'fr3_sub_same', f() {
+    const d = R(5, 10), a = R(3, d), b = R(1, a - 1);
+    return Q('計一計', 'Subtract', big(`${a}/${d} − ${b}/${d} = ?`),
+      OPT(`${a - b}/${d}`, `${a + b}/${d}`, `${a - b}/0`, `1/${d}`),
+      [`分母相同，分子相減：${a} − ${b} = ${a - b} → ${a - b}/${d}`, `Same denominator, subtract numerators: ${a} − ${b} = ${a - b} → ${a - b}/${d}`]);
+  }},
+  {lv: 3, tag: 'fr3_sub_one', f() {
+    const d = R(4, 10), a = R(1, d - 1), rem = d - a, k = KID();
+    return Q(`一個蛋糕，${k[0]}吃了 ${a}/${d}，還剩下全個蛋糕的幾分之幾？`,
+      `${k[1]} ate ${a}/${d} of a cake. What fraction of the cake is left?`, '',
+      OPT(`${rem}/${d}`, `${a}/${d}`, `1/${d}`, `${rem}/${d + 1}`),
+      [`1 個完整蛋糕 = ${d}/${d}；${d}/${d} − ${a}/${d} = ${rem}/${d}`, `1 whole cake = ${d}/${d}; ${d}/${d} − ${a}/${d} = ${rem}/${d}`]);
+  }}
+], 0.12);
+
+// --- P3 & P4 Capacity & Calendar Leap Year ---
+EXT('tm3', [
+  {lv: 3, tag: 'tm3_leap', f() {
+    const leap = Math.random() < 0.5;
+    const yr = leap ? pick([2020, 2024, 2028, 2032]) : pick([2021, 2022, 2023, 2025, 2026]);
+    return Q(`${yr} 年的 2 月有多少日？`, `How many days are in February ${yr}?`, '',
+      OPT(leap ? '29' : '28', '28', '29', '30', '31'),
+      [leap ? `${yr} 是閏年（可被 4 整除），2 月有 29 日` : `${yr} 是平年（不可被 4 整除），2 月有 28 日`,
+       leap ? `${yr} is a leap year (divisible by 4), so February has 29 days` : `${yr} is a common year, so February has 28 days`]);
+  }}
+]);
+
+EXT('vol', [
+  {lv: 2, tag: 'vol_cap_ml', f() {
+    const l = R(1, 5), ml = pick([50, 200, 250, 500, 750]), tot = l * 1000 + ml;
+    return Q('換算容量單位', 'Convert capacity', big(`${l} L ${ml} mL = ? mL`),
+      CH(tot, [l * 100 + ml, l + ml, tot + 1000], ' mL'),
+      [`1 L = 1000 mL；${l} × 1000 + ${ml} = ${tot} mL`, `1 L = 1000 mL; ${l} × 1000 + ${ml} = ${tot} mL`]);
+  }}
+]);
+
+// --- P5 & P6 Ratio & Map Scale Topic ---
+TOPICS.push({
+  id: 'rat6', g: 6, ic: '⚖️', zh: '比與比例尺', en: 'Ratios & scale',
+  gen(d) {
+    if (d === 1 || Math.random() < 0.45) {
+      const a = R(2, 6), b = R(2, 6);
+      if (a === b) return {tag: 'rat6_simp', ...Q(`化簡比：${a * 3} : ${a * 5}`, `Simplify the ratio: ${a * 3} : ${a * 5}`, '',
+        OPT('3 : 5', '5 : 3', `${a * 3} : 5`, '1 : 2'), [`前後項同時除以 ${a} → 3 : 5`, `Divide both terms by ${a} → 3 : 5`])};
+      const tot = (a + b) * R(4, 12), partA = (tot / (a + b)) * a;
+      return {tag: 'rat6_share', ...Q(`把 $${tot} 按 ${a} : ${b} 分給小明和小美，小明分得多少錢？`,
+        `Share $${tot} between Siu Ming and Siu Mei in the ratio ${a} : ${b}. How much does Siu Ming get?`, '',
+        CH(partA, [tot - partA, Math.round(tot / a), partA + 10], M$),
+        [`總份數 = ${a} + ${b} = ${a + b} 份；每份 $${tot / (a + b)}；小明占 ${a} 份 = $${partA}`,
+         `Total parts = ${a} + ${b} = ${a + b}; 1 part = $${tot / (a + b)}; Siu Ming gets ${a} parts = $${partA}`])};
+    }
+    const sc = pick([100, 200, 500, 1000]), cm = R(3, 12), realM = (cm * sc) / 100;
+    return {tag: 'rat6_scale', ...Q(`地圖比例尺是 1 : ${sc}，圖上長 ${cm} cm 的道路，實際長多少米 (m)？`,
+      `On a 1 : ${sc} map, a road is ${cm} cm long. What is its real length in metres (m)?`, '',
+      CH(realM, [cm * sc, realM * 10, realM / 10], ' m'),
+      [`實際長度 = ${cm} × ${sc} = ${cm * sc} cm；除以 100 化成米 = ${realM} m`,
+       `Actual = ${cm} × ${sc} = ${cm * sc} cm; divide by 100 = ${realM} m`])};
+  }
+});
+
+// ===================== EXPANSION PACK v6 (VISUAL NUMBER LINES, COORDINATES & 3D CROSS-SECTIONS) =====================
+function numLineSVG(den, num, isDec = false) {
+  let s = `<svg viewBox="0 0 340 90" class="fig">
+    <line x1="25" y1="45" x2="315" y2="45" stroke="#2d2357" stroke-width="3"/>`;
+  const step = 290 / den;
+  for (let i = 0; i <= den; i++) {
+    const x = 25 + i * step;
+    const major = i === 0 || i === den || (isDec && i === 5);
+    s += `<line x1="${x}" y1="${major ? 32 : 38}" x2="${x}" y2="${major ? 58 : 52}" stroke="#2d2357" stroke-width="${major ? 3 : 2}"/>`;
+    if (i === 0) s += `<text x="${x}" y="76" text-anchor="middle" font-size="15" font-weight="bold">0</text>`;
+    if (i === den) s += `<text x="${x}" y="76" text-anchor="middle" font-size="15" font-weight="bold">1</text>`;
+    if (i === num) {
+      s += `<circle cx="${x}" cy="45" r="7" fill="#e74c3c"/>
+            <text x="${x}" y="22" text-anchor="middle" font-size="16" font-weight="bold" fill="#e74c3c">?</text>`;
+    }
+  }
+  return s + '</svg>';
+}
+
+function coordGridSVG(px, py) {
+  let s = `<svg viewBox="0 0 240 240" class="shape">`;
+  for (let i = 0; i <= 5; i++) {
+    const p = 35 + i * 36;
+    s += `<line x1="35" y1="${p}" x2="215" y2="${p}" stroke="${i === 5 ? '#2d2357' : '#d0e2f5'}" stroke-width="${i === 5 ? 2.5 : 1.5}"/>`;
+    s += `<line x1="${p}" y1="35" x2="${p}" y2="215" stroke="${i === 0 ? '#2d2357' : '#d0e2f5'}" stroke-width="${i === 0 ? 2.5 : 1.5}"/>`;
+    if (i > 0) {
+      s += `<text x="${35 + i * 36}" y="232" text-anchor="middle" font-size="13" font-weight="bold">${i}</text>`;
+      s += `<text x="24" y="${215 - i * 36 + 5}" text-anchor="end" font-size="13" font-weight="bold">${i}</text>`;
+    }
+  }
+  s += `<text x="22" y="230" text-anchor="end" font-size="13" font-weight="bold">0</text>`;
+  const cx = 35 + px * 36, cy = 215 - py * 36;
+  s += `<circle cx="${cx}" cy="${cy}" r="7" fill="#e74c3c"/>
+        <text x="${cx + 10}" y="${cy - 8}" font-size="15" font-weight="bold" fill="#e74c3c">P</text>`;
+  return s + '</svg>';
+}
+
+// --- P3 & P4 Visual Number Lines & Timetable Scenarios ---
+EXT('fr3', [
+  {lv: 2, tag: 'fr3_numline', f(d) {
+    const den = pick(D(d, [[3, 4], [5, 6, 8], [6, 8, 10]])), num = R(1, den - 1);
+    return Q('數線上紅點 ? 代表哪個分數？', 'What fraction does the red dot ? show on the number line?', numLineSVG(den, num, false),
+      OPT(`${num}/${den}`, `${den - num}/${den}`, `${num}/${den + 1}`, `1/${den}`),
+      [`0 到 1 之間平均分成 ${den} 格，紅點在第 ${num} 格 → ${num}/${den}`, `0 to 1 is split into ${den} equal spaces, and ? is at step ${num} → ${num}/${den}`]);
+  }}
+], 0.1);
+
+EXT('dec4', [
+  {lv: 1, tag: 'dec4_numline', f() {
+    const num = R(1, 9), ans = rd(num / 10);
+    return Q('數線上紅點 ? 代表哪個小數？', 'What decimal does the red dot ? show on the number line?', numLineSVG(10, num, true),
+      CH(ans, [rd((10 - num) / 10), rd(num / 100), rd(ans + 0.1)], 0, 0.1),
+      [`0 到 1 之間分成 10 格，每格是 0.1；第 ${num} 格就是 ${ans}`, `0 to 1 is split into 10 parts (0.1 each); step ${num} is ${ans}`]);
+  }}
+]);
+
+EXT('tm3', [
+  {lv: 2, tag: 'tm3_timetable', f() {
+    const h = R(8, 14), m1 = pick([10, 15, 20]), wait = pick([15, 20, 25, 30]), m2 = m1 + wait;
+    return Q(`渡輪每半小時一班。小明在 ${j24(h, m1)} 到達碼頭，下一班船在 ${j24(h, m2)} 開出，他要等多少分鐘？`,
+      `A ferry leaves every 30 min. Siu Ming arrives at ${j24(h, m1)} and the next ferry leaves at ${j24(h, m2)}. How many minutes does he wait?`, '',
+      CH(wait, [m1 + m2, wait + 10, 60 - wait], jMin),
+      [`${m2} − ${m1} = ${wait} 分鐘`, `${m2} − ${m1} = ${wait} min`]);
+  }}
+]);
+
+// --- P5 & P6 Coordinate Grids, 3D Cross-Sections & Recipe Scaling ---
+TOPICS.push({
+  id: 'crd5', g: 5, ic: '📍', zh: '坐標與位置', en: 'Coordinates',
+  gen(d) {
+    const x = R(1, 5), y = R(1, 5);
+    if (x === y) return {tag: 'crd5_axis', ...Q('在坐標平面上，橫軸（左右方向）叫什麼軸？', 'On a coordinate grid, what is the horizontal (left-right) axis called?', '',
+      OPT(w('x 軸', 'x-axis'), w('y 軸', 'y-axis'), w('z 軸', 'z-axis'), w('原點', 'Origin')),
+      ['橫軸是 x 軸，縱軸是 y 軸；先讀 x，後讀 y', 'Horizontal = x-axis, vertical = y-axis. Always read (x, y)'])};
+    if (d === 1 || Math.random() < 0.65) {
+      return {tag: 'crd5_read', ...Q('圖中 P 點的坐標是什麼？', 'What are the coordinates of point P?', coordGridSVG(x, y),
+        OPT(`(${x}, ${y})`, `(${y}, ${x})`, `(${x + 1}, ${y})`, `(${x}, 0)`),
+        [`先向右數 ${x} 格（x 坐標），再向上數 ${y} 格（y 坐標）→ (${x}, ${y})`, `Go right ${x} (x-coordinate), then up ${y} (y-coordinate) → (${x}, ${y})`] )};
+    }
+    const dx = pick([1, 2]), nx = Math.min(5, x + dx);
+    return {tag: 'crd5_move', ...Q(`P 點原本在 (${x}, ${y})，向右移動 ${nx - x} 格後，新坐標是什麼？`,
+      `Point P starts at (${x}, ${y}) and moves ${nx - x} units right. What are its new coordinates?`, coordGridSVG(x, y),
+      OPT(`(${nx}, ${y})`, `(${x}, ${Math.min(5, y + (nx - x))})`, `(${y}, ${nx})`, `(${x}, ${y})`),
+      [`向右移動只改變 x 坐標：${x} + ${nx - x} = ${nx} → (${nx}, ${y})`, `Moving right changes only x: ${x} + ${nx - x} = ${nx} → (${nx}, ${y})`] )};
+  }
+});
+
+EXT('solid5', [
+  {lv: 3, tag: 'sol5_slice', f() {
+    const items = [
+      ['把一個球體切開，切面是什麼形狀？', 'When you slice a sphere, what shape is the cross-section?', w('圓形', 'Circle'), [w('正方形', 'Square'), w('三角形', 'Triangle'), w('長方形', 'Rectangle')]],
+      ['把一個圓柱體橫切（平行於底面），切面是什麼形狀？', 'Slice a cylinder parallel to its base. What shape is the cross-section?', w('圓形', 'Circle'), [w('長方形', 'Rectangle'), w('三角形', 'Triangle'), w('梯形', 'Trapezium')]],
+      ['把一個三角柱體橫切（平行於底面），切面是什麼形狀？', 'Slice a triangular prism parallel to its base. What shape is the cross-section?', w('三角形', 'Triangle'), [w('長方形', 'Rectangle'), w('圓形', 'Circle'), w('五邊形', 'Pentagon')]]
+    ];
+    const [zh, en, ans, wr] = pick(items);
+    return Q(zh, en, '', OPT(ans, ...wr), [`平行於底面切開，切面形狀和底面相同 → ${ans}`, `Slicing parallel to the base gives the same shape as the base → ${ans}`]);
+  }}
+]);
+
+EXT('rat6', [
+  {lv: 2, tag: 'rat6_recipe', f() {
+    const a = R(2, 4), b = R(3, 7), mult = R(2, 4), needA = a * mult, ansB = b * mult;
+    return Q(`整蛋糕時，麵粉和糖的比例是 ${a} : ${b}。如果用了 ${needA} 匙麵粉，需要多少匙糖？`,
+      `A cake recipe uses flour and sugar in the ratio ${a} : ${b}. If you use ${needA} spoons of flour, how many spoons of sugar are needed?`, '',
+      CH(ansB, [needA + (b - a), b * a, ansB + b], ' 匙'),
+      [`麵粉由 ${a} 變成 ${needA}（× ${mult}），糖也要 × ${mult}：${b} × ${mult} = ${ansB} 匙`,
+       `Flour scaled by × ${mult} (${a} → ${needA}), so sugar also × ${mult}: ${b} × ${mult} = ${ansB} spoons`]);
+  }}
+]);
+
+  // ===================== EXPANSION PACK v7 (P6 DISTANCE–TIME TRAVEL GRAPHS) =====================
+function travelGraphSVG(pts, maxD) {
+  // pts: array of [hourIndex (0..4), distanceKm]
+  const W = 330, H = 210, x0 = 55, y0 = 170, wSpan = 240, hSpan = 140;
+  let s = `<svg viewBox="0 0 ${W} ${H}" class="fig">`;
+  const stepD = maxD <= 40 ? 10 : 20;
+  for (let d = 0; d <= maxD; d += stepD) {
+    const y = y0 - (d / maxD) * hSpan;
+    s += `<line x1="${x0}" y1="${y}" x2="${x0 + wSpan}" y2="${y}" stroke="#dde8f5" stroke-width="1.5"/>
+          <text x="${x0 - 8}" y="${y + 4}" text-anchor="end" font-size="12" font-weight="bold">${d}</text>`;
+  }
+  const times = ['09:00', '10:00', '11:00', '12:00', '13:00'];
+  for (let i = 0; i <= 4; i++) {
+    const x = x0 + (i / 4) * wSpan;
+    s += `<line x1="${x}" y1="30" x2="${x}" y2="${y0}" stroke="#dde8f5" stroke-width="1.5"/>
+          <text x="${x}" y="${y0 + 18}" text-anchor="middle" font-size="11" font-weight="bold">${times[i]}</text>`;
+  }
+  const poly = pts.map(([ti, d]) => `${x0 + (ti / 4) * wSpan},${y0 - (d / maxD) * hSpan}`).join(' ');
+  s += `<polyline points="${poly}" fill="none" stroke="#e74c3c" stroke-width="3.5" stroke-linejoin="round"/>`;
+  pts.forEach(([ti, d]) => {
+    const cx = x0 + (ti / 4) * wSpan, cy = y0 - (d / maxD) * hSpan;
+    s += `<circle cx="${cx}" cy="${cy}" r="5" fill="#e74c3c"/>`;
+  });
+  s += `<line x1="${x0}" y1="${y0}" x2="${x0 + wSpan}" y2="${y0}" stroke="#2d2357" stroke-width="2.5"/>
+        <line x1="${x0}" y1="30" x2="${x0}" y2="${y0}" stroke="#2d2357" stroke-width="2.5"/>
+        <text x="14" y="18" font-size="11" font-weight="bold">${w('距離 (km)', 'Dist (km)')}</text>
+        <text x="${x0 + wSpan}" y="${y0 + 34}" text-anchor="end" font-size="11" font-weight="bold">${w('時間', 'Time')}</text>`;
+  return s + '</svg>';
+}
+
+EXT('spd', [
+  {lv: 2, tag: 'spd_graph_rest', f() {
+    const restStart = pick([1, 2]); // 10:00 or 11:00
+    const d1 = pick([20, 30, 40]);
+    const d2 = d1 + pick([20, 30, 40]);
+    const pts = restStart === 1
+      ? [[0, 0], [1, d1], [2, d1], [3, d2], [4, d2]]
+      : [[0, 0], [1, d1 / 2], [2, d1], [3, d1], [4, d2]];
+    const maxD = Math.ceil(d2 / 20) * 20;
+    const slots = ['09:00 – 10:00', '10:00 – 11:00', '11:00 – 12:00', '12:00 – 13:00'];
+    const ans = slots[restStart];
+    return Q('這是汽車的行程圖。汽車在哪一個時段停下來休息？',
+      'This travel graph shows a car journey. During which hour did the car stop to rest?',
+      travelGraphSVG(pts, maxD),
+      OPT(ans, ...slots),
+      [`水平線代表距離沒有增加，即汽車靜止休息 → ${ans}`,
+       `A flat horizontal line means no distance was covered (resting) → ${ans}`]);
+  }},
+  {lv: 3, tag: 'spd_graph_seg_spd', f() {
+    const v1 = pick([20, 30, 40]), v2 = pick([30, 40, 50]);
+    const d1 = v1, d2 = d1, d3 = d2 + v2;
+    const pts = [[0, 0], [1, d1], [2, d2], [3, d3]];
+    const maxD = Math.ceil(d3 / 20) * 20;
+    return Q('根據行程圖，汽車在 11:00 至 12:00 期間的速率是多少？',
+      'From the travel graph, what was the car’s speed between 11:00 and 12:00?',
+      travelGraphSVG(pts, maxD),
+      CH(v2, [d3, v1, v2 + 10], ' km/h'),
+      [`11:00 在 ${d2} km，12:00 在 ${d3} km；1 小時行了 ${d3} − ${d2} = ${v2} km → ${v2} km/h`,
+       `Distance went from ${d2} km to ${d3} km in 1 hour: ${d3} − ${d2} = ${v2} km/h`]);
+  }},
+  {lv: 3, tag: 'spd_graph_avg', f() {
+    const v1 = pick([30, 40]), v2 = pick([50, 60]);
+    const d1 = v1, d2 = d1, d3 = d2 + v2; // total 3 hours (09:00 to 12:00)
+    const pts = [[0, 0], [1, d1], [2, d2], [3, d3]];
+    const maxD = Math.ceil(d3 / 20) * 20;
+    const avg = rd(d3 / 3);
+    if (d3 % 3 !== 0) throw 0;
+    return Q('汽車由 09:00 出發至 12:00 到達（包括中途休息），全程的平均速率是多少？',
+      'The car travelled from 09:00 to 12:00 (including rest time). What was its average speed for the whole trip?',
+      travelGraphSVG(pts, maxD),
+      CH(avg, [Math.round((v1 + v2) / 2), d3, avg + 10], ' km/h'),
+      [`總距離 = ${d3} km；總時間（連休息）= 3 小時；平均速率 = ${d3} ÷ 3 = ${avg} km/h`,
+       `Total distance = ${d3} km; total time (including rest) = 3 hours; ${d3} ÷ 3 = ${avg} km/h`]);
+  }}
+]);
+
+  
 // ===================== MIXED REVISION (one per grade) =====================
 for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`,en:`P${g} mixed revision`,
   gen(d){return pick(TOPICS.filter(t=>t.g===g&&!t.id.startsWith('rev'))).gen(d)}});
@@ -1661,7 +2214,12 @@ function openBag(){
 
 // ========== game ==========
 function startBoss(){startRound(TOPICS.filter(t=>t.g===S.grade).map(t=>t.id),2,true)}
-function startRound(ids,mult,boss,o={}){G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null,deck:[],lastTid:null};show('game');loadQ()}
+function startRound(ids,mult,boss,o={}){
+  // Track style counts (max 2 per set) and exact question text to prevent duplicates
+  G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null,deck:[],lastTid:null,styleCounts:{},askedTexts:new Set()};
+  show('game');
+  loadQ();
+}
 function nextTid(){
   if(!G.deck.length){
     G.deck=shuffle(G.ids);
@@ -1672,12 +2230,57 @@ function nextTid(){
 }
 function makeQ(){
   const tid0=G.arrive?'geo':nextTid();
-  for(let t=0;t<30;t++){try{let q,tid;
-    if(G.arrive){const c=C.find(x=>x.id===G.arrive);q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);tid='geo'}
-    else{const tp=TOPICS.find(x=>x.id===(t<15?tid0:pick(G.ids)));if(!tp)continue;q=tp.gen(S.diff);tid=tp.id}
-    q.tid=tid;const cs=q.c.map(String);if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length)return q}catch(e){console.error(e)}}
+  let bestFallback=null;
+  let bestCount=999;
+
+  for(let t=0;t<80;t++){
+    try{
+      let q,tid;
+      if(G.arrive){
+        const c=C.find(x=>x.id===G.arrive);
+        q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);
+        tid='geo';
+      } else {
+        // After 35 tries on the current topic, allow pulling from any grade topic so a single-topic round never repeats a style >2 times
+        const poolIds = t < 35 ? G.ids : TOPICS.filter(x=>x.g===S.grade && !x.id.startsWith('rev')).map(x=>x.id);
+        const tp=TOPICS.find(x=>x.id===(t<25?tid0:pick(poolIds)));
+        if(!tp)continue;
+        q=tp.gen(S.diff);
+        tid=tp.id;
+      }
+      q.tid=tid;
+      const cs=q.c.map(String);
+      if(cs.length>=2&&cs.includes(String(q.a))&&new Set(cs).size===cs.length){
+        // Only extract math operators when q.v is NOT an SVG drawing
+        const isSvg = (q.v || '').includes('<svg');
+        const opSig = isSvg ? 'svg' : (q.v || '').replace(/[^+\-−×÷=<>?%]/g, '');
+        const styleKey = q.tag || (tid + '_' + q.zh.replace(/[0-9./]+/g, '#').slice(0, 14) + '_' + opSig);
+        const sig = q.zh + '|' + (q.v || '');
+        const count = G.styleCounts[styleKey] || 0;
+
+        if (!G.askedTexts.has(sig) && count < bestCount) {
+          bestCount = count;
+          bestFallback = { q, styleKey, sig };
+        }
+
+        // Strict cap: max 2 times per style in the same set
+        if (count < 2 && !G.askedTexts.has(sig)) {
+          G.styleCounts[styleKey] = count + 1;
+          G.askedTexts.add(sig);
+          return q;
+        }
+      }
+    }catch(e){console.error(e)}
+  }
+  if(bestFallback){
+    G.styleCounts[bestFallback.styleKey] = (G.styleCounts[bestFallback.styleKey] || 0) + 1;
+    G.askedTexts.add(bestFallback.sig);
+    return bestFallback.q;
+  }
   return{zh:'計一計',en:'Add',v:big('25 + 17 = ?'),c:[40,41,42,43],a:42,tip:'25 + 17 = 42',tid:null};
 }
+
+
 function loadQ(){if(G.i>=G.n)return finish();G.q=makeQ();G.lock=false;renderQ()}
 function nextQ(){clearTimeout(G.tm);loadQ()}
 function renderQ(){
@@ -1701,9 +2304,23 @@ function answer(i,btn){
     if(G.arrive&&q.capOf===G.arrive&&!S.cap[q.capOf]){S.cap[q.capOf]=1;confetti();toast('🛂 '+w('護照蓋印！','Passport stamped!'))}}
   else{G.streak=0;btn.classList.add('no');beep(false);
     $('#choices').querySelectorAll('.ch').forEach(b=>{if(String(q.c[+b.dataset.i])===String(q.a))b.classList.add('ok')});
-    $('#gMascot').innerHTML=mascot('sad',hat());$('#say').textContent=w('唔緊要，睇吓提示！',"That's OK, read the tip!")}
+    $('#gMascot').innerHTML=mascot('sad',hat());$('#say').textContent=w('唔緊要，睇吓解題步驟！',"That's OK, check the step-by-step guide!")}
   $('#combo').textContent=G.streak>=2?'🔥'+G.streak:'';$('#gTok').textContent='🪙 '+S.tok;
-  $('#tip').innerHTML=(ok?'✅ ':'💡 ')+fmt(tipT(q.tip));
+  const rawTip = tipT(q.tip);
+  if (ok) {
+    $('#tip').innerHTML = '✅ ' + fmt(rawTip);
+  } else {
+    // LVG Visual Step-by-Step Worked Example Card
+    const steps = String(rawTip).split(/[；;]/).map(s => s.trim()).filter(Boolean);
+    const stepHtml = steps.map((st, idx) => `<div style="margin:5px 0"><b>${w('步驟','Step')} ${idx+1}:</b> ${fmt(st)}</div>`).join('');
+    $('#tip').innerHTML = `<div style="background:rgba(255,255,255,.96);color:#2d2357;border-radius:18px;padding:14px 18px;text-align:left;max-width:580px;margin:0 auto;box-shadow:0 4px 0 rgba(0,0,0,.15)">
+      <div style="font-size:16px;font-weight:900;color:#1f6fb2;margin-bottom:6px">📘 ${w('解題小教室 (LVG)','Step-by-Step Guide (LVG)')}</div>
+      ${stepHtml}
+      <div style="margin-top:8px;padding-top:6px;border-top:2px dashed #cce3fa;color:#2fb36b">✔ ${w('正確答案','Correct Answer')}: <b>${fmt(q.a)}</b></div>
+    </div>`;
+  }
+
+
   G.i++;save();$('#bar').style.width=(G.i/G.n*100)+'%';
   if(ok)G.tm=setTimeout(nextQ,1500);
   else{const n=$('#next');n.textContent=(G.i>=G.n?(G.arrive?w('入境','Enter'):w('看結果','Results')):w('下一題','Next'))+' ▶';n.style.display='block'}
@@ -1779,5 +2396,3 @@ if(S.day!==today){S.day=today;S.tok+=10;save();renderMap();setTimeout(()=>toast(
 </script>
 </body>
 </html>
-
-
