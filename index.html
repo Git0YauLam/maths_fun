@@ -188,6 +188,16 @@ body.cyber .big{color:#00f5d4}
 .how-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:#f6fbff;padding:10px 0;z-index:1}.how-head h2{margin:0;font-size:clamp(20px,4vw,27px)}.how-close{border:0;background:#0d6d9c;color:white;border-radius:12px;padding:10px 15px;font:inherit;cursor:pointer}
 .how-section{border:1px solid #d2e6f1;background:white;border-radius:16px;padding:13px 16px;margin:12px 0}.how-section h3{margin:0 0 9px;font-size:18px}.how-section p{margin:7px 0;line-height:1.6}.how-section .en2{display:block;font-size:.9em;color:#4d637b;margin-top:3px}.how-section ul{margin:8px 0;padding-left:22px}.how-section li{margin:7px 0;line-height:1.5}.how-section li .en2{display:block}
 @media(prefers-color-scheme:dark){.how-panel,.how-head{background:#172941;color:#f3f8ff}.how-section{background:#203953;border-color:#476781;color:#f3f8ff}.how-section .en2{color:#bed2e4}}
+
+/* Readable quiz illustrations and numbers in both themes */
+#vis svg.fig, #vis svg.shape {background:#fffef5;border:2px solid #4c6580;border-radius:16px;padding:6px;box-sizing:border-box;max-width:100%;}
+#vis svg text {fill:#10243b !important;paint-order:stroke;stroke:#fffef5;stroke-width:1.4px;stroke-linejoin:round;}
+body.cyber #vis svg.fig,body.cyber #vis svg.shape {background:#fffef5;border-color:#61e6ed;box-shadow:0 0 0 2px #153c50;}
+#vis .big {color:#083d75 !important;background:#fffef5;border:2px solid #205d89;border-radius:16px;padding:12px 16px;display:inline-block;max-width:100%;overflow-wrap:anywhere;}
+body.cyber #vis .big {color:#062e55 !important;background:#f5fdff;border-color:#62e7ef;}
+#vis .big *, #vis .big span {color:inherit !important;}
+body.cyber .qcard .q {color:#f5f9ff;}
+body.cyber .qcard .qen {color:#c7e7f7;}
 </style>
 </head>
 <body>
@@ -789,15 +799,95 @@ geoQ=function(d,c,force){
   return Math.random()<0.55?extraGeoQ(d,c):geoQOriginal(d,c);
 };
 // Normalize free-text answers for all subjects, preserving arithmetic signs for calculations.
+function normalizeAnswerText(x){
+ return String(x).normalize('NFKC').toLowerCase().replace(/<[^>]*>/g,' ').replace(/&[^;]+;/g,' ').replace(/[\s\p{P}\p{S}]/gu,'');
+}
 function answerEquivalent(input,expected,aliases=[]){
- const norm=x=>String(x).normalize('NFKC').toLocaleLowerCase().replace(/<[^>]*>/g,' ').replace(/&[^;]+;/g,' ').replace(/[\s\p{P}\p{S}]/gu,'');
- const raw=String(expected).trim();
- if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:%|\s*\/\s*\d+)?$/.test(raw))return false;
- const a=norm(input),b=norm(expected);
- if(a===b)return true;
- if(aliases.some(x=>norm(x)===a))return true;
- const variants=[['unitedstates','unitedstate','usa','us','america','美國','美国','美利堅合眾國'],['unitedkingdom','uk','greatbritain','britain','英國','英国'],['southkorea','republicofkorea','korea','南韓','韩国','韓國']];
- return variants.some(group=>group.includes(a)&&group.includes(b));
+ const norm=normalizeAnswerText,a=norm(input),b=norm(expected);
+ // Numeric answers retain their units and signs unless the question explicitly allows variants.
+ if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:%|\s*\/\s*\d+)?$/.test(String(expected).trim()))return false;
+ if(a===b || aliases.some(x=>norm(x)===a))return true;
+ const groups=[
+ ['north','北','n'],['northeast','東北','东北','ne'],['east','東','东','e'],
+ ['southeast','東南','东南','se'],['south','南','s'],['southwest','西南','sw'],
+ ['west','西','w'],['northwest','西北','nw'],
+ ['unitedstates','unitedstate','usa','us','america','美國','美国'],
+ ['unitedkingdom','uk','britain','英國','英国'],
+ ['southkorea','republicofkorea','南韓','韩国','韓國']
+ ];
+ const parts=String(expected).split(/\s+/).filter(Boolean).map(norm);
+ // For a bilingual answer such as '西北 North-West' or '香港 Hong Kong',
+ // accept either complete language form, not an arbitrary partial word.
+ const bilingual=String(expected).trim().match(/^([\p{Script=Han}]+)\s+([A-Za-z][A-Za-z\s-]*)$/u);
+ if(bilingual&&(a===norm(bilingual[1])||a===norm(bilingual[2])))return true;
+ return groups.some(g=>g.includes(a)&&(g.includes(b)||parts.some(p=>g.includes(p)))) ||
+        parts.includes(a) && /[\p{Script=Han}]/u.test(expected) && /[a-z]/i.test(expected);
+}
+function minuteAnswerEquivalent(input,expected,question){
+ const context=String(question||'')+' '+String(expected||'');
+ if(!/(minutes?|mins?\b|分鐘|分鍾)/i.test(context))return false;
+ const read=x=>{
+   const m=String(x).normalize('NFKC').trim().toLowerCase().match(/^(\d+(?:\.\d+)?)\s*(minutes?|mins?|分鐘|分鍾)?\.?$/i);
+   return m?Number(m[1]):null;
+ };
+ const a=read(input),b=read(expected);
+ return a!==null&&b!==null&&a===b;
+}
+
+// Language-independent free-text answer variants. Only complete synonyms are matched.
+const EXTRA_ANSWER_GROUPS=[
+ ['yes','y','true','correct','是','對','正确','正確'],['no','n','false','incorrect','否','不','錯','错误','錯誤'],
+ ['north','n','北','北方'],['south','s','南','南方'],['east','e','東','东','東方'],['west','w','西','西方'],
+ ['northeast','ne','東北','东北','東北方'],['northwest','nw','西北','西北方'],['southeast','se','東南','东南'],['southwest','sw','西南'],
+ ['clockwise','順時針','顺时针'],['anticlockwise','counterclockwise','逆時針','逆时针'],
+ ['horizontal','水平','橫向','横向'],['vertical','垂直','直向'],
+ ['parallel','平行'],['perpendicular','垂直相交','互相垂直'],
+ ['acute','acuteangle','銳角','锐角'],['obtuse','obtuseangle','鈍角','钝角'],['rightangle','直角'],['straightangle','平角'],
+ ['triangle','三角形'],['square','正方形'],['rectangle','長方形','长方形','矩形'],['circle','圓形','圆形'],['pentagon','五邊形','五边形'],['hexagon','六邊形','六边形'],['octagon','八邊形','八边形'],
+ ['equilateral','等邊','等边'],['isosceles','等腰'],['scalene','不等邊','不等边'],
+ ['odd','oddnumber','奇數','奇数'],['even','evennumber','偶數','偶数'],['prime','primenumber','質數','质数','素數','素数'],['composite','compositenumber','合數','合数'],
+ ['greater','larger','bigger','大於','大于'],['less','smaller','小於','小于'],['equal','equals','same','相等','等於','等于'],
+ ['morning','上午','早上'],['afternoon','下午'],['evening','傍晚','晚上'],['midnight','午夜'],['noon','midday','中午'],
+ ['spring','春天','春季'],['summer','夏天','夏季'],['autumn','fall','秋天','秋季'],['winter','冬天','冬季'],
+ ['monday','mon','星期一','週一','周一'],['tuesday','tue','星期二','週二','周二'],['wednesday','wed','星期三','週三','周三'],['thursday','thu','星期四','週四','周四'],['friday','fri','星期五','週五','周五'],['saturday','sat','星期六','週六','周六'],['sunday','sun','星期日','星期天','週日','周日'],
+ ['asia','亞洲','亚洲'],['europe','歐洲','欧洲'],['africa','非洲'],['oceania','大洋洲'],['northamerica','北美洲'],['southamerica','南美洲'],['antarctica','南極洲','南极洲'],
+ ['unitedstates','unitedstate','unitedstatesofamerica','usa','us','u.s.a.','america','美國','美国'],
+ ['unitedkingdom','uk','greatbritain','britain','英國','英国'],['southkorea','republicofkorea','韓國','韩国','南韓','南韩'],
+ ['hongkong','香港'],['japan','日本'],['china','中國','中国'],['australia','澳洲','澳大利亞','澳大利亚'],['newzealand','紐西蘭','新西兰'],
+ ['singapore','新加坡'],['malaysia','馬來西亞','马来西亚'],['thailand','泰國','泰国'],['vietnam','越南'],['france','法國','法国'],['germany','德國','德国'],['italy','義大利','意大利'],['canada','加拿大'],['india','印度'],['brazil','巴西'],['egypt','埃及'],['russia','俄羅斯','俄罗斯'],['mexico','墨西哥'],['spain','西班牙'],
+ ['minute','minutes','min','mins','分鐘','分钟','分'],['hour','hours','hr','hrs','小時','小时'],['second','seconds','sec','secs','秒','秒鐘','秒钟'],
+ ['centimetre','centimetres','centimeter','centimeters','cm','厘米','公分'],['metre','metres','meter','meters','m','米','公尺'],['kilometre','kilometres','kilometer','kilometers','km','公里','千米'],
+ ['gram','grams','g','克','公克'],['kilogram','kilograms','kg','公斤','千克'],['litre','litres','liter','liters','l','公升','升'],['millilitre','millilitres','milliliter','milliliters','ml','毫升','毫公升']
+];
+function answerVariantsEqual(input,expected,aliases=[]){
+ const norm=normalizeAnswerText;
+ const variants=x=>{
+   const raw=String(x).normalize('NFKC').trim();
+   const out=new Set([norm(raw)]);
+   const split=raw.match(/^([\p{Script=Han}][\p{Script=Han}\s]*)\s+([A-Za-z][A-Za-z\s.'-]*)$/u);
+   if(split){out.add(norm(split[1]));out.add(norm(split[2]));}
+   // Full translations provided by the game's own bilingual label data.
+   if(typeof C!=='undefined')for(const c of C){
+     if([c.zh,c.en].some(v=>v&&norm(v)===norm(raw))){out.add(norm(c.zh));out.add(norm(c.en));}
+   }
+   for(const group of EXTRA_ANSWER_GROUPS){
+     if(group.some(v=>norm(v)===norm(raw)))for(const v of group)out.add(norm(v));
+   }
+   return out;
+ };
+ const expectedForms=new Set();
+ for(const v of [expected,...aliases])for(const x of variants(v))expectedForms.add(x);
+ for(const x of variants(input))if(x&&expectedForms.has(x))return true;
+ // Accept number + equivalent unit, but never discard a non-time unit.
+ const unitValue=x=>{
+   const m=String(x).normalize('NFKC').trim().match(/^([+-]?\d+(?:\.\d+)?)\s*([a-zA-Z\p{Script=Han}]+)\.?$/u);
+   if(!m)return null;
+   const unit=norm(m[2]);
+   const idx=EXTRA_ANSWER_GROUPS.findIndex(g=>g.some(v=>norm(v)===unit));
+   return idx<0?null:[Number(m[1]),idx];
+ };
+ const a=unitValue(input),b=unitValue(expected);
+ return !!(a&&b&&a[0]===b[0]&&a[1]===b[1]);
 }
 
 // ========== TOPICS ==========
@@ -1037,13 +1127,43 @@ for(let g=1;g<=6;g++)TOPICS.push({id:'rev'+g,g,ic:'📝',zh:`P${g} 綜合溫習`
 
 // ========== state ==========
 const KEY='worldMath_v2';
-const DEF={grade:4,diff:2,lang:'both',n:10,sound:true,gender:'boy',mapMode:'pro',tok:0,un:{},cap:{},souv:{},fed:0,st:{},day:'',home:'hk',loc:'hk',rot:null};
+const DEF={grade:4,diff:2,lang:'both',n:10,sound:true,gender:'boy',mapMode:'pro',tok:0,un:{},cap:{},souv:{},fed:0,st:{},day:'',home:'hk',loc:'hk',rot:null,disabledByGrade:{},geoMathSets:2};
 let S;try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');S=Object.assign({},DEF,saved,{un:Object.assign({},saved.un)})}catch(e){S=Object.assign({},DEF,{un:{}})}
 if(!START_IDS.includes(S.home))S.home='hk';
 if(!['boy','girl'].includes(S.gender))S.gender='boy';
 if(!['pro','cyber'].includes(S.mapMode))S.mapMode='pro';
 if(!Object.keys(S.un).length&&HOME_NEIGHBOR[S.home])S.un[HOME_NEIGHBOR[S.home]]=1;
 
+// Parent topic selections are saved separately for each year level.
+function enabledTopics(grade=S.grade){
+ const disabled=(S.disabledByGrade||{})[grade]||[];
+ return TOPICS.filter(t=>t.g===grade&&!disabled.includes(t.id)&&!t.id.startsWith('rev'));
+}
+function toggleYearTopic(grade,id){
+ S.disabledByGrade=S.disabledByGrade||{};
+ const list=new Set(S.disabledByGrade[grade]||[]);
+ if(list.has(id))list.delete(id);
+ else {
+   if(enabledTopics(grade).length<=1){toast(w('請至少保留一個數學主題。','Keep at least one maths topic enabled.'));return;}
+   list.add(id);
+ }
+ S.disabledByGrade[grade]=[...list];rotate();save();refreshSettingsInPlace();
+}
+function resetYearTopics(grade){S.disabledByGrade=S.disabledByGrade||{};delete S.disabledByGrade[grade];rotate();save();refreshSettingsInPlace()}
+function refreshSettingsInPlace(){
+ const y=window.scrollY;
+ openSettings();
+ window.scrollTo(0,y);
+ requestAnimationFrame(()=>window.scrollTo(0,y));
+}
+function showGeoLockedNotice(){
+ const remaining=geoRemaining();
+ if(!remaining)return startRound(['geo'],1,false);
+ const text=tx(`🐵🐰 地理問答暫時休息！先完成 ${remaining} 局數學練習，再來探索世界吧！`,`🐵🐰 Geography is taking a break! Complete ${remaining} more maths set${remaining===1?'':'s'} to explore the world again!`);
+ alert(text);
+}
+function geoRemaining(){return Math.max(0,2-Number(S.geoMathSets??2));}
+function geoStatus(){return geoRemaining()===0?w('可以開始地理問答','Geography quiz available'):tx(`再完成 ${geoRemaining()} 局數學題即可解鎖`,`Complete ${geoRemaining()} more maths set(s) to unlock`);}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const applyTheme=()=>document.body.classList.toggle('cyber',S.mapMode==='cyber');
 const DIFF=d=>[w('易','Easy'),w('中','Normal'),w('難','Hard')][d-1];
@@ -1052,7 +1172,7 @@ const open=c=>c.id===S.home||S.un[c.id];
 let G={},walking=false,here='';
 
 function rotate(){
-  const ts=shuffle(TOPICS.filter(t=>t.g===S.grade).map(t=>t.id)),shops={};let i=0;
+  const ts=shuffle(enabledTopics().map(t=>t.id)),shops={};let i=0;
   C.forEach(c=>{shops[c.id]=Array.from({length:5},(_,j)=>ts[(i+j)%ts.length]);i+=5});
   S.rot={grade:S.grade,shops,hot:pick(C.filter(open)).id};save();
 }
@@ -1147,7 +1267,6 @@ function renderMap() {
       <button onclick="zoomMap(0)" aria-label="Reset zoom">↺</button>
     </div>
   </div>`;
-  h += `<div class="gift-footer"><div class="gift-heart">💝</div><p>${tx('給我親愛的孩子們：這是我送給你們的一份小禮物。希望我們可以一起用數學環遊世界，發現不同國家的美食、文化和美麗風景，在每一次挑戰中學習、歡笑和成長。','To my dear children: I made this little gift for you. May we travel around the world together through maths, discover new places, foods and cultures, and enjoy learning, laughing and growing with every adventure.')}</p><button type="button" class="gift-help" onclick="openHowToPlay()">❔ ${w('遊戲玩法及規則','How to play & rules')}</button></div>`;
   $('#map').innerHTML = h;
   hydrateRealMapTiles(S.mapMode);
   applyMapTransform();
@@ -1235,7 +1354,7 @@ function openSpecial(id){
   $('#place').innerHTML=hdr(g?'🌍 '+tx('地理挑戰','Geography quiz'):'✈️ '+tx('環遊世界挑戰','Around the World'),'toMap()')+
   `<div class="qcard"><div style="font-size:90px">${g?'🌍':'✈️'}</div><div class="q">${g?tx('首都、國旗、七大洲','Capitals, flags & continents'):tx(`P${S.grade} 所有題目混合`,`All ${gl}${S.grade} topics mixed`)}</div>
   <div class="qen">${g?w('32 個國家的地理問題！','Geography questions about 32 countries!'):w('代幣 ×2！','Tokens ×2!')}</div>
-  <button class="next" onclick="${g?"startRound(['geo'],1,false)":'startBoss()'}">${w('開始','Start')} ▶</button></div>`;
+  ${g&&geoRemaining()>0?`<div class="info" style="border:2px solid #e5a321;background:#fff3c4;color:#252036;font-weight:800;padding:16px;border-radius:14px">🔒 ${tx('地理問答暫時鎖定！','Geography quiz is locked!')}<br>${geoStatus()}<br>🐵🐰 ${tx('先完成數學練習，再來玩地理吧！','Practise maths first, then come back for geography!')}</div>`:''}<button class="next" ${g&&geoRemaining()>0?'style="background:#ffd166;color:#17233b;cursor:pointer"':''} onclick="${g?(geoRemaining()>0?'showGeoLockedNotice()':"startRound(['geo'],1,false)"):'startBoss()'}">${g&&geoRemaining()>0?tx('🔒 為甚麼鎖定？','🔒 Why locked?'):w('開始','Start')} ▶</button></div>`;
   show('place');
 }
 
@@ -1253,8 +1372,17 @@ function openBag(){
 }
 
 // ========== game ==========
-function startBoss(){startRound(TOPICS.filter(t=>t.g===S.grade).map(t=>t.id),2,true)}
+function startBoss(){startRound(enabledTopics().map(t=>t.id),2,true)}
 function startRound(ids,mult,boss,o={}){
+  // Travel arrival passport questions remain available; the repeatable geography quiz is gated.
+  if(!o.arrive&&ids.length===1&&ids[0]==='geo'&&geoRemaining()>0){
+    toast(geoStatus());openSpecial('geo');return;
+  }
+  if(!o.arrive){
+    const allowed=new Set(enabledTopics().map(t=>t.id));
+    ids=ids.filter(id=>id==='geo'||allowed.has(id));
+    if(!ids.length){toast(w('請在設定中啟用數學主題。','Enable a maths topic in Settings.'));return;}
+  }
   G={ids,mult,boss,i:0,ok:0,earn:0,streak:0,lock:false,n:o.n||S.n,arrive:o.arrive||null,deck:[],lastTid:null,styleCounts:{},askedTexts:new Set()};
   show('game');
   loadQ();
@@ -1280,7 +1408,7 @@ function makeQ(){
         q=geoQ(S.diff,c,S.cap[c.id]?undefined:0);
         tid='geo';
       } else {
-        const poolIds = t < 35 ? G.ids : TOPICS.filter(x=>x.g===S.grade).map(x=>x.id);
+        const poolIds = t < 35 ? G.ids : (G.ids.includes('geo') ? G.ids : enabledTopics().map(x=>x.id));
         tid = t === 0 ? tid0 : pick(poolIds);
         const tp = TOPICS.find(x=>x.id===tid) || TOPICS[0];
         q = tp.gen(S.diff);
@@ -1352,12 +1480,12 @@ function loadQ(){
       const num=x=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)?Number(x):null;
       const time=x=>{const m=String(x).trim().match(/^(\d{1,2}):(\d{1,2})$/);return m&&+m[1]<24&&+m[2]<60?[+m[1]%12,+m[2]]:null};
       const t1=time(input.value),t2=time(q.a);
-      const ok=answerEquivalent(input.value,q.a,q.aliases||[])||actual===expected||(/clock show/i.test(q.en||'')&&t1&&t2&&t1[0]===t2[0]&&t1[1]===t2[1])||(num(actual)!==null&&num(expected)!==null&&num(actual)===num(expected));
+      const ok=answerVariantsEqual(input.value,q.a,q.aliases||[])||answerEquivalent(input.value,q.a,q.aliases||[])||minuteAnswerEquivalent(input.value,q.a,q.en)||actual===expected||(/clock show/i.test(q.en||'')&&t1&&t2&&t1[0]===t2[0]&&t1[1]===t2[1])||(num(actual)!==null&&num(expected)!==null&&num(actual)===num(expected));
       input.disabled=true;submit.disabled=true;ans(submit,ok);
     };submit.onclick=check;input.addEventListener('keydown',e=>{if(e.key==='Enter')check()});box.append(input,submit);input.focus();return;
   }
   const long=q.c.some(x=>String(x).replace(/<[^>]+>/g,'').length>10);
-  q.c.forEach(ch=>{const b=document.createElement('button');b.className='ch'+(long?' sm':'');b.innerHTML=choiceLanguage(ch);
+  q.c.forEach(ch=>{const b=document.createElement('button');b.className='ch'+(long?' sm':'');b.innerHTML=choiceLanguage(ch);b.dataset.answer=String(ch);
     b.onclick=()=>ans(b,String(ch)===String(q.a));box.appendChild(b)});
 }
 function tokenReward(mult,prior){const n=prior[1],acc=n?prior[0]/n:0;const base=[0,8,18,36][S.diff];const factor=n<5?2:acc<.6?1.7:acc<.8?1.25:n>=15?.55:.8;return Math.max(1,Math.round(base*factor*mult+(G.streak>=3?3:0)))}
@@ -1373,7 +1501,7 @@ function ans(btn,ok){
     $('#tip').innerHTML='✅ '+tipT(qSafeTip());
   }else{
     G.streak=0;btn.classList.add('no');beep(false);
-    document.querySelectorAll('#choices .ch').forEach(b=>{if(b.innerHTML===fmt(G.q.a))b.classList.add('ok')});
+    document.querySelectorAll('#choices .ch').forEach(b=>{if(b.dataset.answer===String(G.q.a))b.classList.add('ok')});
     $('#gMascot').innerHTML=mascot('sad',hat());
     $('#say').textContent=w('唔緊要，下次再嚟！','No worries, try the next one!');
     $('#tip').innerHTML='💡 '+w('正確答案：','Correct answer: ')+fmt(G.q.a)+'<br>'+tipT(qSafeTip());
@@ -1384,6 +1512,11 @@ function ans(btn,ok){
 function qSafeTip(){return G.q.tip||''}
 function nextQ(){G.i++;if(G.i<G.n)loadQ();else finish()}
 function finish(){
+  // Count only completed sets, not individual questions or abandoned rounds.
+  if(!G.arrive){
+    if(G.ids.length===1&&G.ids[0]==='geo')S.geoMathSets=0;
+    else if(G.ids.length&&G.ids.every(id=>id!=='geo'))S.geoMathSets=Math.min(2,Number(S.geoMathSets??2)+1);
+  }
   $('#bar').style.width='100%';
   const pct=G.ok/G.n,stars=pct>=.9?3:pct>=.6?2:1,arr=G.arrive;
   if(arr){here=arr;if(pct>=.6){S.cap[arr]=1;confetti()}}
@@ -1420,7 +1553,18 @@ function openSettings(){
 
   h+='<h3>'+tx('年級','Grade')+'</h3><div class="opts">';
   for(let g=1;g<=6;g++)h+=`<button class="opt ${S.grade===g?'on':''}" onclick="setGrade(${g})">${gl}${g}</button>`;
-  h+='</div><h3>'+tx('難度','Difficulty')+'</h3><div class="opts">';
+  h+='</div>';
+  h+='<h3>'+tx('家長選擇每個年級的數學主題','Parent: maths topics for each year')+'</h3>';
+  h+='<p style="opacity:.85">'+tx('勾選要練習的主題。關閉的主題不會出現在國家題目、混合練習或世界挑戰。每個年級獨立儲存。','Tick topics to practise. Disabled topics are excluded from country quizzes, mixed practice and the world challenge. Each year is saved separately.')+'</p>';
+  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px">';
+  TOPICS.filter(t=>t.g===S.grade&&!t.id.startsWith('rev')).forEach(t=>{
+    const on=enabledTopics().some(x=>x.id===t.id);
+    h+=`<label style="display:flex;align-items:center;gap:9px;padding:10px;border:2px solid ${on?'#35c9a2':'#7b879e'};border-radius:12px;background:${on?'#103f43':'#252c45'};color:white;cursor:pointer"><input type="checkbox" ${on?'checked':''} onchange="toggleYearTopic(${S.grade},'${t.id}')" style="width:19px;height:19px;accent-color:#2ee0b6">${t.ic} ${tx(t.zh,t.en)}</label>`;
+  });
+  h+='</div><button class="opt" onclick="resetYearTopics(S.grade)" style="margin-top:10px">'+tx('重新啟用本年級所有主題','Enable all topics for this year')+'</button>';
+  h+='<h3>'+tx('地理問答冷卻規則','Geography quiz cooldown')+'</h3><p>'+tx('完成一次地理問答後，必須完成兩局數學題才能再玩。旅行抵達時的護照問答不受限制。','After one geography quiz, finish two maths sets before trying geography again. Passport arrival questions are exempt.')+'</p>';
+  h+='<div class="info">🌍 '+geoStatus()+'</div>';
+  h+='<h3>'+tx('難度','Difficulty')+'</h3><div class="opts">';
   [1,2,3].forEach(d=>h+=`<button class="opt ${S.diff===d?'on':''}" onclick="S.diff=${d};save();openSettings()">${DIFF(d)}</button>`);
   h+='</div><h3>'+tx('語言','Language')+'</h3><div class="opts">';
   [['both','中英雙語 Both'],['zh','繁體中文'],['en','English']].forEach(([k,lb])=>h+=`<button class="opt ${S.lang===k?'on':''}" onclick="S.lang='${k}';save();openSettings()">${lb}</button>`);
@@ -1489,7 +1633,7 @@ function openHowToPlay(){
       ['連續答對亦可能帶來額外代幣獎勵。','A longer streak can also add bonus tokens.']]],
     ['📚','題目與規則','Questions and rules',[
       ['地理題目為選擇題，涵蓋國旗、首都、洲份、景點及部分簡單歷史。','Geography questions are multiple choice and cover flags, capitals, continents, landmarks and some simple history.'],
-      ['其他數學題會按難度提供選擇或輸入答案；答錯也可以繼續下一題。','Other maths questions may use multiple choice or typed answers depending on difficulty. You can continue after a wrong answer.'],
+      ['其他數學題會按難度提供選擇或輸入答案。方向答案不分大小寫、空格或連字號；分鐘答案可以只輸入數字或加上分鐘單位。答錯也可以繼續下一題。','Other maths questions may use multiple choice or typed answers depending on difficulty. For typed directions, spaces, hyphens and capitals do not matter. For minute answers, 15, 15 min and 15 minutes are equivalent. You can continue after a wrong answer.'],
       ['「中英雙語」會同時顯示繁體中文及英文；亦可選擇單一語言。','Both displays Traditional Chinese and English. You can also choose either language on its own.']]],
     ['💖','給孩子的一句話','A note to my children',[
       ['這是我為你們準備的一份小禮物。希望你們帶著好奇心，和我一起環遊世界，享受數學、探索和成長的樂趣。','This is a little gift I made for you. I hope we can explore the world together with curiosity, enjoy maths, and have fun learning and growing along the way.']]]
