@@ -180,6 +180,14 @@ body.cyber .big{color:#00f5d4}
 .photo-modal .box{max-height:95dvh;overflow-y:auto;background:#0b152e;color:#e6f1ff;border:1px solid rgba(0,245,212,.45);border-radius:22px;padding:16px;max-width:760px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .photo-modal img{max-width:100%;max-height:70vh;border-radius:14px;display:block;margin:0 auto 12px}
 
+
+.gift-footer{margin:24px auto 10px;padding:22px 18px;max-width:760px;border-radius:20px;background:rgba(255,255,255,.93);color:#26375a;text-align:center;box-shadow:0 8px 25px #082d4a33;line-height:1.7}
+.gift-footer .en2{display:block;font-size:.91em;margin-top:8px;color:#46627c}.gift-footer p{margin:8px auto 16px;max-width:620px}.gift-heart{font-size:34px}.gift-help{border:0;background:#0d6d9c;color:#fff;padding:12px 18px;border-radius:14px;font:inherit;font-weight:800;cursor:pointer}
+.how-overlay{position:fixed;inset:0;background:#08152dc9;z-index:500;display:flex;align-items:center;justify-content:center;padding:14px}
+.how-panel{background:#f6fbff;color:#243657;border-radius:22px;width:min(700px,100%);max-height:90dvh;overflow:auto;padding:18px 20px 25px;box-shadow:0 22px 70px #0007;overscroll-behavior:contain}
+.how-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-18px;background:#f6fbff;padding:10px 0;z-index:1}.how-head h2{margin:0;font-size:clamp(20px,4vw,27px)}.how-close{border:0;background:#0d6d9c;color:white;border-radius:12px;padding:10px 15px;font:inherit;cursor:pointer}
+.how-section{border:1px solid #d2e6f1;background:white;border-radius:16px;padding:13px 16px;margin:12px 0}.how-section h3{margin:0 0 9px;font-size:18px}.how-section p{margin:7px 0;line-height:1.6}.how-section .en2{display:block;font-size:.9em;color:#4d637b;margin-top:3px}.how-section ul{margin:8px 0;padding-left:22px}.how-section li{margin:7px 0;line-height:1.5}.how-section li .en2{display:block}
+@media(prefers-color-scheme:dark){.how-panel,.how-head{background:#172941;color:#f3f8ff}.how-section{background:#203953;border-color:#476781;color:#f3f8ff}.how-section .en2{color:#bed2e4}}
 </style>
 </head>
 <body>
@@ -1122,7 +1130,7 @@ function renderMap() {
   const pins = getPins();
   const me = pins.find(p => p.id === S.loc) || pins[0], stamps = Object.keys(S.cap).length, un = worldList().filter(c => S.un[c.id]).length, hotC = C.find(c => c.id === S.rot.hot) || C[0];
   const modeLabel = S.mapMode === 'cyber' ? 'CYBER GRID' : 'PRO ATLAS';
-  let h = `<header>${mascot('normal', hat())}<h1>${tx('環遊世界數學', 'Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button></header>
+  let h = `<header>${mascot('normal', hat())}<h1>${tx('環遊世界數學', 'Math Around the World')}</h1><span class="pill gold">🪙 ${S.tok}</span><button class="pill" onclick="openBag()">🎒</button><button class="pill" onclick="openSettings()">⚙️</button><button class="pill" type="button" onclick="openHowToPlay()" aria-label="How to play">❔ ${w('玩法','Help')}</button></header>
   <div class="chips"><span class="chip">${charName()}</span><span class="chip">${S.lang === 'en' ? 'Year ' : 'P'}${S.grade}</span><span class="chip">${DIFF(S.diff)}</span><span class="chip">✈️ ${un}/${worldList().length}</span><span class="chip">🛂 ${stamps}/${worldList().length}</span><span class="chip">🔥 ${flagImg(hotC.id)} ×2</span></div>
   <div class="mapwrap"><div class="map-hud"><span>${modeLabel}</span><span>BASE: ${S.home.toUpperCase()}</span><span id="zoomHud">ZOOM ${Math.round(mapZ.s*100)}%</span></div><div class="mapinner" id="mapinner">${buildMapSVG(S.mapMode)}`;
   pins.forEach(p => {
@@ -1139,6 +1147,7 @@ function renderMap() {
       <button onclick="zoomMap(0)" aria-label="Reset zoom">↺</button>
     </div>
   </div>`;
+  h += `<div class="gift-footer"><div class="gift-heart">💝</div><p>${tx('給我親愛的孩子們：這是我送給你們的一份小禮物。希望我們可以一起用數學環遊世界，發現不同國家的美食、文化和美麗風景，在每一次挑戰中學習、歡笑和成長。','To my dear children: I made this little gift for you. May we travel around the world together through maths, discover new places, foods and cultures, and enjoy learning, laughing and growing with every adventure.')}</p><button type="button" class="gift-help" onclick="openHowToPlay()">❔ ${w('遊戲玩法及規則','How to play & rules')}</button></div>`;
   $('#map').innerHTML = h;
   hydrateRealMapTiles(S.mapMode);
   applyMapTransform();
@@ -1396,6 +1405,7 @@ function finish(){
 function openSettings(){
   const gl=S.lang==='en'?'Year ':'P';
   let h=hdr('⚙️ '+tx('設定','Settings'),'toMap()')+'<div class="qcard set">';
+  h+='<button class="opt" type="button" onclick="openHowToPlay()">❔ '+tx('遊戲玩法及規則','How to play & rules')+'</button>';
   h+='<h3>'+tx('主角性別與名字','Character & Name')+'</h3><div class="opts">';
   [['boy','🐒 禧禧 (Hei Hei)'],['girl','🐰 晴晴 (Ching Ching)']].forEach(([k,lb])=>{
     h+=`<button class="opt ${S.gender===k?'on':''}" onclick="setGender('${k}')">${lb}</button>`;
@@ -1444,6 +1454,53 @@ function redeemParentCode(){
  }else{el.value='';alert(w('代碼不正確','Incorrect code'));}
 }
 function resetAll(){if(!confirm(w('確定清除所有進度？','Clear all progress?')))return;localStorage.removeItem(KEY);location.reload()}
+
+
+// Keep the user's place in a long country shop when buying food or souvenirs.
+function preserveShopScroll(action){
+ const y=window.scrollY;
+ const scroller=document.scrollingElement;
+ const before=scroller?scroller.scrollTop:y;
+ action();
+ requestAnimationFrame(()=>{window.scrollTo({top:before,behavior:'instant'});});
+}
+const originalBuyFood=buyFood,originalBuySouv=buySouv;
+buyFood=function(id,i){preserveShopScroll(()=>originalBuyFood(id,i));};
+buySouv=function(id,i){preserveShopScroll(()=>originalBuySouv(id,i));};
+// In-game family guide. Uses the existing three language settings.
+function helpLine(zh,en){return `<span>${tx(zh,en)}</span>`;}
+function openHowToPlay(){
+  const existing=document.getElementById('howToPlayOverlay');if(existing){existing.remove();return;}
+  const sections=[
+    ['🎯','遊戲目標','The goal',[
+      ['答數學題賺取代幣，探索地圖上的國家及地區。','Answer maths questions to earn tokens and explore countries and regions on the map.'],
+      ['用代幣收集紀念品、試當地美食，以及參觀景點，建立你的旅行相簿。','Spend tokens on souvenirs, local foods and sightseeing visits to build your travel album.']]],
+    ['🗺️','如何開始','Getting started',[
+      ['在地圖上選擇地區或國家，開啟挑戰；亦可選擇地理問答或環遊世界挑戰。','Choose a region or country on the map to start a challenge, or try the Geography Quiz or Around the World challenge.'],
+      ['按答案作答，完成一組題目後查看成績。難度和語言可以在設定中調整。','Select answers and review your results after a round. Change difficulty and language in Settings.']]],
+    ['🪙','代幣與解鎖','Tokens and unlocks',[
+      ['答對題目可以賺代幣；不同挑戰和難度的獎勵會有所不同。','Correct answers earn tokens. Rewards vary by challenge and difficulty.'],
+      ['紀念品會加入收藏；購買當地美食可以累積升級進度，每五款美食可升一級並獲得新帽子。','Souvenirs join your collection. Every five local foods increase your level and earn a new hat.'],
+      ['付出景點所需代幣即可參觀並解鎖旅遊照片，之後可在相簿重看。','Spend the listed tokens to visit sights and unlock travel photos you can revisit in the album.'],
+      ['完成國家首都挑戰可獲得護照印章；背包會顯示你的收藏與進度。','Complete a country’s capital challenge to earn a passport stamp. The bag shows your collections and progress.']]],
+    ['🔥','火焰與連勝','What does the fire mean?',[
+      ['🔥 出現在地圖國家旁，表示當期熱門國家，相關挑戰有 ×2 代幣加成。','🔥 Beside a country marks the featured hot country, with a ×2 token bonus for the related challenge.'],
+      ['🔥 出現在答題畫面，表示你連續答對的題數。答錯會中斷連勝。','🔥 During questions shows your correct-answer streak. A wrong answer resets the streak.'],
+      ['連續答對亦可能帶來額外代幣獎勵。','A longer streak can also add bonus tokens.']]],
+    ['📚','題目與規則','Questions and rules',[
+      ['地理題目為選擇題，涵蓋國旗、首都、洲份、景點及部分簡單歷史。','Geography questions are multiple choice and cover flags, capitals, continents, landmarks and some simple history.'],
+      ['其他數學題會按難度提供選擇或輸入答案；答錯也可以繼續下一題。','Other maths questions may use multiple choice or typed answers depending on difficulty. You can continue after a wrong answer.'],
+      ['「中英雙語」會同時顯示繁體中文及英文；亦可選擇單一語言。','Both displays Traditional Chinese and English. You can also choose either language on its own.']]],
+    ['💖','給孩子的一句話','A note to my children',[
+      ['這是我為你們準備的一份小禮物。希望你們帶著好奇心，和我一起環遊世界，享受數學、探索和成長的樂趣。','This is a little gift I made for you. I hope we can explore the world together with curiosity, enjoy maths, and have fun learning and growing along the way.']]]
+  ];
+  const overlay=document.createElement('div');overlay.id='howToPlayOverlay';overlay.className='how-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',w('遊戲玩法及規則','How to play and rules'));
+  overlay.innerHTML=`<div class="how-panel"><div class="how-head"><h2>❔ ${tx('遊戲玩法及規則','How to play & rules')}</h2><button type="button" class="how-close" onclick="closeHowToPlay()">✕ ${w('關閉','Close')}</button></div>${sections.map(([icon,zh,en,items])=>`<section class="how-section"><h3>${icon} ${tx(zh,en)}</h3><ul>${items.map(([z,e])=>`<li>${tx(z,e)}</li>`).join('')}</ul></section>`).join('')}</div>`;
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeHowToPlay();});document.body.appendChild(overlay);
+  overlay.querySelector('.how-close').focus();
+  overlay._keyHandler=e=>{if(e.key==='Escape')closeHowToPlay();};document.addEventListener('keydown',overlay._keyHandler);
+}
+function closeHowToPlay(){const el=document.getElementById('howToPlayOverlay');if(!el)return;document.removeEventListener('keydown',el._keyHandler);el.remove();}
 
 // ========== boot ==========
 applyTheme();
