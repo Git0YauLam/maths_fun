@@ -230,6 +230,7 @@ body.cyber .qcard .qen {color:#c7e7f7;}
 #bagBobo .character-icon .mascot{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.character-icon .mascot{animation:none!important}}
 .character-hat{display:none!important}
+.qcard .q{color:#142b49}.qcard .qen{color:#284867;font-weight:700}body.cyber .qcard .q{color:#fff}body.cyber .qcard .qen{color:#d5efff}
 </style>
 <style>
 /* Detailed atlas uses the cyber geometry, recoloured as a bright relief map. */
@@ -768,8 +769,8 @@ function pieSVG(it,hide){
 // ========== geography ==========
 function geoQ(d,c,force){
   c=c||pick(worldList());
-  const k=force!==undefined?force:pick(d===1?[0,0,2,3]:[0,1,2,3]);
-  const oth=()=>{const same=shuffle(worldList().filter(x=>x.id!==c.id&&x.ct===c.ct)),dif=shuffle(worldList().filter(x=>x.ct!==c.ct));return(d===1?[...dif,...same]:[...same,...dif]).slice(0,3)};
+  let k=force!==undefined?force:pick(d===1?[0,0,2,3]:[0,1,2,3]);if(c.id==='hk'&&(k===0||k===1))k=2;
+  const oth=()=>{const same=shuffle(worldList().filter(x=>x.id!==c.id&&x.ce&&x.ct===c.ct)),dif=shuffle(worldList().filter(x=>x.ce&&x.ct!==c.ct));return(d===1?[...dif,...same]:[...same,...dif]).slice(0,3)};
   const nm=x=>w(x.zh,x.en),cap=x=>w(x.cz,x.ce),ctn=k=>CT[k][2]+' '+w(CT[k][0],CT[k][1]);
   const tip=[`${flagImg(c.id)} ${c.zh}的首都是${c.cz}，在${CT[c.ct][0]}`,`${flagImg(c.id)} The capital of ${c.en} is ${c.ce}. It is in ${CT[c.ct][1]}.`];
   const flag=`<div class="flag">${flagImg(c.id,160)}</div>`;
@@ -777,7 +778,7 @@ function geoQ(d,c,force){
   if(k===1)return{zh:`${c.cz}是哪個國家的首都？`,en:`${c.ce} is the capital of which country?`,v:'',c:shuffle([c,...oth()].map(x=>flagImg(x.id)+' '+nm(x))),a:flagImg(c.id)+' '+nm(c),tip};
   if(k===2){const cs=shuffle(Object.keys(CT).filter(x=>x!==c.ct)).slice(0,3);
     return{zh:`${c.zh}在哪一個洲？`,en:`Which continent is ${c.en} in?`,v:flag,c:shuffle([c.ct,...cs]).map(ctn),a:ctn(c.ct),tip}}
-  return{zh:'這是哪個國家的國旗？',en:'Which country has this flag?',v:flag,c:shuffle([c,...oth()].map(nm)),a:nm(c),tip};
+  return{zh:'這是哪個國家或地區的旗幟？',en:'Which country or region has this flag?',v:flag,c:shuffle([c,...oth()].map(nm)),a:nm(c),tip};
 }
 
 // Geography question bank: MC at every difficulty, including landmarks and short history.
@@ -1485,11 +1486,11 @@ function openCountry(id){
   if(home)here=S.home;
   let h=hdr(`${flagImg(c.id)} ${tx(c.zh,c.en)}`,home?'toMap()':`openCont('${c.ct}')`);
   h+=`<div class="talk">${mascot('happy',hat())}<div class="bubble">“${c.hi}!” ${home?w('返到屋企啦！','Welcome home!'):w('歡迎來到'+c.zh+'！','Welcome to '+c.en+'!')}</div></div>`;
-  if(!home)h+=`<div class="chips" style="margin-top:12px"><span class="chip">🏛️ ${w('首都','Capital')}: ${w(c.cz,c.ce)}</span><span class="chip">${CT[c.ct][2]} ${w(CT[c.ct][0],CT[c.ct][1])}</span><span class="chip">🛂 ${S.cap[id]?'✔':'❓'}</span></div>`;
+  if(!home)h+=`<div class="chips" style="margin-top:12px"><span class="chip">🏛️ ${c.id==='hk'?w('中國特別行政區','Special Administrative Region of China'):w('首都','Capital')+': '+w(c.cz,c.ce)}</span><span class="chip">${CT[c.ct][2]} ${w(CT[c.ct][0],CT[c.ct][1])}</span><span class="chip">🛂 ${S.cap[id]?'✔':'❓'}</span></div>`;
   h+=`<div class="info">${hot?'🔥 '+w('特別獎勵：代幣 ×2！','Bonus: tokens ×2!')+'<br>':''}${w('揀一個題目。每答啱一題得','Pick a topic. Each correct answer earns')} ${S.diff*m} 🪙</div><div class="grid">`;
   ids.forEach(tid=>{const t=TOPICS.find(x=>x.id===tid);if(!t)return;const s=S.st[tid];
     h+=`<button class="card" onclick="startRound(['${tid}'],${m},false)"><div class="ic">${t.ic}</div><div class="zh">${tx(t.zh,t.en)}</div><div class="st">${s&&s[1]?'✔ '+Math.round(s[0]/s[1]*100)+'%':'NEW ✨'}</div></button>`});
-  h+=`<button class="card mix" onclick="startRound(${JSON.stringify(ids).replace(/"/g,"'")},${m},false)"><div class="ic">🎲</div><div class="zh">${tx('兩樣混合','Mix both')}</div></button></div>`;
+  h+=`<button class="card mix" onclick="startRound(enabledTopics().map(t=>t.id),${m},false)"><div class="ic">🎲</div><div class="zh">${tx('所有題目混合','Mix all topics')}</div></button></div>`;
   h+=`<div class="info">🎁 ${w('當地紀念品：收集全部五款！','Local souvenirs: collect all five!')}</div><div class="grid">`;
   shopItems(c,'s').forEach((item,i)=>{const own=ownedSouv(id,i),price=SOUV_PRICES[i];
     h+=`<div class="item"><span class="rar">${w('紀念品','Souvenir')} ${i+1}/5</span><div class="e">${item.icon}</div><div class="zh">${tx(item.zh,item.en)}</div><button class="buy ${own?'own':''}" onclick="buySouv('${id}',${i})">${own?'✔ '+w('已擁有','Owned'):'🪙 '+price}</button></div>`;
@@ -1533,7 +1534,7 @@ function openBag(){
   const left=5-S.fed%5,sm=c=>S.lang==='en'?c.en:c.zh;
   $('#bag').innerHTML=hdr('🎒 '+tx('我的背包','My bag'),'toMap()')+
   `<div class="qcard"><div id="bagBobo">${mascot('happy',hat())}</div><div class="q">${charName()} Lv.${lv()} <span title="Level rewards">${levelGear()}</span></div><div class="lvbar"><div style="width:${S.fed%5*20}%"></div></div>
-  <div class="qen">${w(`再買 ${left} 樣當地美食就升級，有新帽！`,`Buy ${left} more local foods to level up and get a new hat!`)}</div></div>
+  <div class="qen">${w(`再買 ${left} 樣當地美食就升級，解鎖新獎勵！`,`Buy ${left} more local foods to level up and unlock a new reward!`)}</div></div>
   <div class="qcard"><div class="q">🛂 ${tx('護照印章','Passport stamps')} ${Object.keys(S.cap).length} / ${worldList().length}</div>
   <div class="stickers">${worldList().map(c=>S.cap[c.id]?`<div class="stk">${flagImg(c.id,80)}<small>${w(c.cz,c.ce)}</small></div>`:S.un[c.id]?`<div class="stk">${flagImg(c.id,80)}<small>❓</small></div>`:`<div class="stk lock">${flagImg(c.id,80)}<small>${sm(c)}</small></div>`).join('')}</div></div>
   <div class="qcard"><div class="q">🎁 ${tx('紀念品收藏','Souvenir collection')} ${C.reduce((n,c)=>n+shopItems(c,'s').filter((_,i)=>ownedSouv(c.id,i)).length,0)} / ${C.length*5}</div>
@@ -1626,6 +1627,30 @@ function choiceLanguage(value){
  return prefix+fmt(zh)+'<span class="en2">'+fmt(en)+'</span>';
 }
 
+
+// Semantic validation: check what the question asks, not just one generated example answer.
+function semanticAnswer(input,q){
+ const text=String(q.en||'');
+ const factor=text.match(/^Which is a factor of (\d+)\?/i);
+ const multiple=text.match(/^Which is a multiple of (\d+)\?/i);
+ const raw=String(input).normalize('NFKC').trim();
+ const n=Number(raw);
+ if(factor)return Number.isInteger(n)&&n>0&&Number(factor[1])%n===0;
+ if(multiple)return Number.isInteger(n)&&n>0&&n%Number(multiple[1])===0;
+ return null;
+}
+function measuredAnswer(input,expected){
+ const normalize=x=>String(x).normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'').replace(/²/g,'2').replace(/³/g,'3').replace(/平方厘米|平方公分/g,'cm2').replace(/立方厘米|立方公分/g,'cm3').replace(/厘米|公分/g,'cm').replace(/毫米/g,'mm').replace(/分鐘|分钟/g,'min');
+ const parse=x=>{const m=normalize(x).match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(cm2|cm3|mm2|mm3|m2|m3|cm|mm|km|kg|mg|ml|g|l|m|%|min|h)?$/);return m?{n:Number(m[1]),u:m[2]||''}:null};
+ const a=parse(input),b=parse(expected);
+ return !!(a&&b&&a.n===b.n&&(a.u===b.u||!a.u||!b.u));
+}
+function validAnswer(input,q){
+ const semantic=semanticAnswer(input,q);
+ if(semantic!==null)return semantic;
+ return measuredAnswer(input,q.a)||answerVariantsEqual(input,q.a,q.aliases||[])||answerEquivalent(input,q.a,q.aliases||[])||minuteAnswerEquivalent(input,q.a,q.en)||String(input).trim()===String(q.a).trim();
+}
+
 function loadQ(){
   G.lock=false;
   const {q,tid}=makeQ();G.q=q;G.tid=tid;
@@ -1650,13 +1675,13 @@ function loadQ(){
       const num=x=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)?Number(x):null;
       const time=x=>{const m=String(x).trim().match(/^(\d{1,2}):(\d{1,2})$/);return m&&+m[1]<24&&+m[2]<60?[+m[1]%12,+m[2]]:null};
       const t1=time(input.value),t2=time(q.a);
-      const ok=answerVariantsEqual(input.value,q.a,q.aliases||[])||answerEquivalent(input.value,q.a,q.aliases||[])||minuteAnswerEquivalent(input.value,q.a,q.en)||actual===expected||(/clock show/i.test(q.en||'')&&t1&&t2&&t1[0]===t2[0]&&t1[1]===t2[1])||(num(actual)!==null&&num(expected)!==null&&num(actual)===num(expected));
+      const ok=validAnswer(input.value,q)||answerVariantsEqual(input.value,q.a,q.aliases||[])||answerEquivalent(input.value,q.a,q.aliases||[])||minuteAnswerEquivalent(input.value,q.a,q.en)||actual===expected||(/clock show/i.test(q.en||'')&&t1&&t2&&t1[0]===t2[0]&&t1[1]===t2[1])||(num(actual)!==null&&num(expected)!==null&&num(actual)===num(expected));
       input.disabled=true;submit.disabled=true;ans(submit,ok);
     };submit.onclick=check;input.addEventListener('keydown',e=>{if(e.key==='Enter')check()});box.append(input,submit);input.focus();return;
   }
   const long=q.c.some(x=>String(x).replace(/<[^>]+>/g,'').length>10);
   q.c.forEach(ch=>{const b=document.createElement('button');b.className='ch'+(long?' sm':'');b.innerHTML=choiceLanguage(ch);b.dataset.answer=String(ch);
-    b.onclick=()=>ans(b,String(ch)===String(q.a));box.appendChild(b)});
+    b.onclick=()=>ans(b,validAnswer(ch,q));box.appendChild(b)});
 }
 function tokenReward(mult,prior){const n=prior[1],acc=n?prior[0]/n:0;const base=[0,8,18,36][S.diff];const factor=n<5?2:acc<.6?1.7:acc<.8?1.25:n>=15?.55:.8;return Math.max(1,Math.round(base*factor*mult+(G.streak>=3?3:0)))}
 function ans(btn,ok){
@@ -1671,10 +1696,10 @@ function ans(btn,ok){
     $('#tip').innerHTML='✅ '+tipT(qSafeTip());
   }else{
     G.streak=0;btn.classList.add('no');beep(false);
-    document.querySelectorAll('#choices .ch').forEach(b=>{if(b.dataset.answer===String(G.q.a))b.classList.add('ok')});
+    document.querySelectorAll('#choices .ch').forEach(b=>{if(validAnswer(b.dataset.answer,G.q))b.classList.add('ok')});
     $('#gMascot').innerHTML=mascot('sad',hat());
     $('#say').textContent=w('唔緊要，下次再嚟！','No worries, try the next one!');
-    $('#tip').innerHTML='💡 '+w('正確答案：','Correct answer: ')+fmt(G.q.a)+'<br>'+tipT(qSafeTip());
+    $('#tip').innerHTML='💡 '+(semanticAnswer('1',G.q)!==null?w('答案可以有多個；例如：','Several answers are valid; for example: '):w('正確答案：','Correct answer: '))+fmt(G.q.a)+'<br>'+tipT(qSafeTip());
   }
   $('#gTok').textContent='🪙 '+S.tok;save();
   const nb=$('#next');nb.textContent=G.i+1>=G.n?w('睇成績','See results'):w('下一題','Next')+' ▶';nb.style.display='block';
@@ -1815,7 +1840,7 @@ function openHowToPlay(){
       ['按答案作答，完成一組題目後查看成績。難度和語言可以在設定中調整。','Select answers and review your results after a round. Change difficulty and language in Settings.']]],
     ['🪙','代幣與解鎖','Tokens and unlocks',[
       ['答對題目可以賺代幣；不同挑戰和難度的獎勵會有所不同。','Correct answers earn tokens. Rewards vary by challenge and difficulty.'],
-      ['紀念品會加入收藏；購買當地美食可以累積升級進度，每五款美食可升一級並獲得新帽子。','Souvenirs join your collection. Every five local foods increase your level and earn a new hat.'],
+      ['紀念品會加入收藏；購買當地美食可以累積升級進度，每五款美食可升一級並解鎖新獎勵。','Souvenirs join your collection. Every five local foods increase your level and unlock a new reward.'],
       ['付出景點所需代幣即可參觀並解鎖旅遊照片，之後可在相簿重看。','Spend the listed tokens to visit sights and unlock travel photos you can revisit in the album.'],
       ['完成國家首都挑戰可獲得護照印章；背包會顯示你的收藏與進度。','Complete a country’s capital challenge to earn a passport stamp. The bag shows your collections and progress.']]],
     ['🔥','火焰與連勝','What does the fire mean?',[
