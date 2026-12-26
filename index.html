@@ -230,7 +230,8 @@ body.cyber .qcard .qen {color:#c7e7f7;}
 #bagBobo .character-icon .mascot{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.character-icon .mascot{animation:none!important}}
 .character-hat{display:none!important}
-.qcard .q{color:#142b49}.qcard .qen{color:#284867;font-weight:700}body.cyber .qcard .q{color:#fff}body.cyber .qcard .qen{color:#d5efff}
+.qcard .q{color:#142b49;white-space:pre-line}.qcard .qen{color:#284867;font-weight:700;white-space:pre-line}body.cyber .qcard .q{color:#fff}body.cyber .qcard .qen{color:#d5efff}
+.graph-panel{background:#f4f9ff;color:#173c62;border:2px solid #a4c8e8;border-radius:16px;padding:12px;margin:10px auto;max-width:480px}.graph-key{font-weight:800;font-size:13px;margin-bottom:8px}.graph-row{display:flex;align-items:center;gap:12px;text-align:left;padding:5px;border-bottom:1px solid #d2e2ef}.graph-row b{min-width:100px}.graph-row span{font-size:21px;letter-spacing:3px}.graph-bars{height:190px;display:flex;align-items:end;justify-content:space-around;gap:8px}.graph-col{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;font-size:13px;font-weight:800;min-width:0;flex:1}.graph-bar{width:65%;max-width:55px;background:linear-gradient(#30a9d8,#175d9a);border-radius:6px 6px 0 0}.graph-col small{font-size:11px;min-height:28px}body.cyber .graph-panel{background:#112641;color:#ecfaff;border-color:#3c9fc5}
 </style>
 <style>
 /* Detailed atlas uses the cyber geometry, recoloured as a bright relief map. */
@@ -937,7 +938,7 @@ const TOPICS=[
     return{zh:'化簡成最簡分數',en:'Simplify fully',v:big(`${a*m}/${b*m}`),c:f.c,a:f.a,tip:[`分子和分母同時 ÷ ${m}`,`Divide top and bottom by ${m}`]}}
   if(k===2){const b2=pick([3,4,5,6,7,8,9,10,12].filter(x=>x!==b));let a2=R(1,b2-1);if(a2*b===a*b2)a2=a2===1?2:a2-1;
     const A=`${a}/${b}`,B=`${a2}/${b2}`;
-    return{zh:'哪一個分數較大？',en:'Which fraction is bigger?',v:'',c:shuffle([A,B]),a:a*b2>a2*b?A:B,tip:[`通分母比較：${a*b2}/${b*b2} 和 ${a2*b}/${b*b2}`,`Use a common denominator: ${a*b2}/${b*b2} and ${a2*b}/${b*b2}`]}}
+    return{zh:`哪一個分數較大？ ${A} 或 ${B}？`,en:`Which fraction is bigger: ${A} or ${B}?`,v:'',c:shuffle([A,B]),a:a*b2>a2*b?A:B,tip:[`通分母比較：${a*b2}/${b*b2} 和 ${a2*b}/${b*b2}`,`Use a common denominator: ${a*b2}/${b*b2} and ${a2*b}/${b*b2}`]}}
   const W=R(1,4),n=W*b+a,f=FC(n,b,[[n+b,b],[W*b+b-a,b],[n-b,b]]);
   return{zh:'化成帶分數',en:'Change to a mixed number',v:big(`${n}/${b}`),c:f.c,a:f.a,tip:[`${n} ÷ ${b} = ${W} 餘 ${a}`,`${n} ÷ ${b} = ${W} remainder ${a}`]}}},
 {id:'dec4',g:4,ic:'🔟',zh:'小數',en:'Decimals',gen(d){
@@ -1129,7 +1130,7 @@ const JUNIOR=[
 {id:'mo2',g:2,ic:'🛒',zh:'買東西',en:'Shopping',gen(d){const it=pick([['📕','一本書','A book'],['🧃','一盒果汁','A juice box'],['🧸','一隻公仔','A teddy bear'],['✏️','一枝鉛筆','A pencil'],['🍦','一個雪糕','An ice cream']]);if(d>1&&Math.random()<.4){const q=R(2,5),u=R(2,9),t=q*u;return{zh:`${it[0]} 每件 $${u}，買 ${q} 件要多少錢？`,en:`${it[0]} costs $${u} each. How much do ${q} cost?`,v:'',c:L(t,[q+u,t+u,t-u],1).map(x=>'$'+x),a:'$'+t,tip:`$${u} × ${q} = $${t}`}}const pay=D(d,[10,20,50]),p=R(Math.ceil(pay/3),pay-1),ch=pay-p;return{zh:`${it[1]}賣 $${p} ${it[0]}，付 $${pay}，找回多少錢？`,en:`${it[2]} costs $${p} ${it[0]}. You pay $${pay}. How much change do you get?`,v:jMoney([pay]),c:L(ch,[p,ch+1,ch-1,ch+10],1).map(x=>'$'+x),a:'$'+ch,tip:`$${pay} − $${p} = $${ch}`}}},
 {id:'pv3',g:3,ic:'🔢',zh:'四位數',en:'4-digit numbers',gen(d){const n=R(1000,9999),dg=String(n).split('').map(Number),k=R(0,d===1?1:2);if(k===0){const p=R(0,3),PZ=['千位','百位','十位','個位'],PE=['thousands','hundreds','tens','ones'];return{zh:`${n} 的${PZ[p]}數字是什麼？`,en:`Which digit is in the ${PE[p]} place of ${n}?`,v:big(n),c:L(dg[p],dg,0,1,9),a:dg[p],tip:[`${n} = ${dg[0]} 個千、${dg[1]} 個百、${dg[2]} 個十、${dg[3]} 個一`,`${n} = ${dg[0]} thousands, ${dg[1]} hundreds, ${dg[2]} tens, ${dg[3]} ones`]}}if(k===1){const s=new Set([n]);while(s.size<4)s.add(R(Math.max(1000,n-500),Math.min(9999,n+500)));const arr=[...s],mx=Math.random()<.5,ans=mx?Math.max(...arr):Math.min(...arr);return{zh:`哪一個數最${mx?'大':'小'}？`,en:`Which number is the ${mx?'biggest':'smallest'}?`,v:'',c:shuffle(arr),a:ans,tip:['由千位開始比較','Start comparing from the thousands']}}const X=pick([10,100,1000]),up=n-X<1000?true:n+X>9999?false:Math.random()<.5,ans=up?n+X:n-X;return{zh:`比 ${n} ${up?'大':'小'} ${X} 的數是？`,en:`What is ${X} ${up?'more':'less'} than ${n}?`,v:'',c:L(ans,[up?n+X/10:n-X/10,up?n+X*10:n-X*10,up?n-X:n+X],0,X),a:ans,tip:`${n} ${up?'+':'−'} ${X} = ${ans}`}}},
 {id:'md3',g:3,ic:'✖️',zh:'乘法和除法',en:'Multiply & divide',gen(d){const k=R(0,d===1?1:2),b=R(2,9);if(k===0){const a=R(...D(d,[[11,30],[11,99],[101,999]])),p=a*b;return{zh:'計一計',en:'Multiply',v:big(`${a} × ${b} = ?`),c:L(p,[p+10,p-10,p+b,p+a],1),a:p,tip:`${a} × ${b} = ${p}`}}const q=R(...D(d,[[2,9],[11,30],[11,99]]));if(k===1)return{zh:'計一計',en:'Divide',v:big(`${q*b} ÷ ${b} = ?`),c:L(q,[q+1,q-1,q+10,b],1),a:q,tip:`${b} × ${q} = ${q*b}`};const r=R(1,b-1),a=b*q+r,F2=(x,y)=>`${x} ${S.lang==='en'?'R':'餘'} ${y}`;return{zh:'計一計',en:'Divide',v:big(`${a} ÷ ${b} = ?`),c:shuffle([[q,r],[q+1,r],[q-1,r],[q,r===1?2:r-1]].map(x=>F2(...x))),a:F2(q,r),tip:[`${b} × ${q} = ${b*q}，${a} − ${b*q} = ${r}（餘數要比 ${b} 小）`,`${b} × ${q} = ${b*q}, ${a} − ${b*q} = ${r} (the remainder must be less than ${b})`]}}},
-{id:'fr3',g:3,ic:'🍫',zh:'分數',en:'Fractions',gen(d){if(d===3&&Math.random()<.4){const b=R(4,10),x=R(1,b-1);let y=R(1,b-1);if(y===x)y=x===1?2:x-1;const A=`${x}/${b}`,B=`${y}/${b}`;return{zh:'哪一個分數較大？',en:'Which fraction is bigger?',v:'',c:shuffle([A,B]),a:x>y?A:B,tip:['分母一樣，分子大的分數較大','Same denominator: the bigger numerator is bigger']}}const n=R(2,D(d,[4,8,10])),k=R(1,n-1),s=new Set([`${k}/${n}`,`${n-k}/${n}`,`${k}/${n+1}`,`${n}/${k}`]);return{zh:'塗了顏色的部分是全條的幾分之幾？',en:'What fraction of the bar is coloured?',v:jBar(n,k),c:shuffle([...s]),a:`${k}/${n}`,tip:[`全條平均分成 ${n} 份，塗了 ${k} 份 → ${k}/${n}`,`${n} equal parts, ${k} coloured → ${k}/${n}`]}}},
+{id:'fr3',g:3,ic:'🍫',zh:'分數',en:'Fractions',gen(d){if(d===3&&Math.random()<.4){const b=R(4,10),x=R(1,b-1);let y=R(1,b-1);if(y===x)y=x===1?2:x-1;const A=`${x}/${b}`,B=`${y}/${b}`;return{zh:`哪一個分數較大？ ${A} 或 ${B}？`,en:`Which fraction is bigger: ${A} or ${B}?`,v:'',c:shuffle([A,B]),a:x>y?A:B,tip:['分母一樣，分子大的分數較大','Same denominator: the bigger numerator is bigger']}}const n=R(2,D(d,[4,8,10])),k=R(1,n-1),s=new Set([`${k}/${n}`,`${n-k}/${n}`,`${k}/${n+1}`,`${n}/${k}`]);return{zh:'塗了顏色的部分是全條的幾分之幾？',en:'What fraction of the bar is coloured?',v:jBar(n,k),c:shuffle([...s]),a:`${k}/${n}`,tip:[`全條平均分成 ${n} 份，塗了 ${k} 份 → ${k}/${n}`,`${n} equal parts, ${k} coloured → ${k}/${n}`]}}},
 {id:'wt3',g:3,ic:'⚖️',zh:'重量',en:'Weight',gen(d){const k=R(0,d===1?1:2);if(k===0){const it=pick([['一個蘋果約重 200','An apple weighs about 200','g'],['一包米約重 5','A bag of rice weighs about 5','kg'],['一枝鉛筆約重 5','A pencil weighs about 5','g'],['一個小學生約重 30','A primary student weighs about 30','kg'],['一隻雞蛋約重 50','An egg weighs about 50','g'],['一個西瓜約重 4','A watermelon weighs about 4','kg']]);return{zh:`${it[0]} ___`,en:`${it[1]} ___`,v:'',c:['g','kg'],a:it[2],tip:['1 kg = 1000 g。輕的東西用 g，重的東西用 kg','1 kg = 1000 g. Use g for light things and kg for heavy things']}}const kg=R(1,9);if(k===1)return{zh:'換算單位',en:'Convert',v:big(`${kg} kg = ? g`),c:L(kg*1000,[kg*100,kg*10,kg*10000],1),a:kg*1000,tip:'1 kg = 1000 g'};const g=R(1,99)*10,t=kg*1000+g;return{zh:'換算單位',en:'Convert',v:big(`${kg} kg ${g} g = ? g`),c:L(t,[kg*100+g,kg+g,t+1000,kg*10000+g],1),a:t,tip:`${kg*1000} + ${g} = ${t} g`}}},
 {id:'tm3',g:3,ic:'🕒',zh:'24 小時報時',en:'24-hour time',gen(d){if(d===3&&Math.random()<.5){const h=R(8,15),m=pick([0,15,30,45]),du=R(2,4),E=j24(h+du,m);return{zh:`電影在 ${j24(h,m)} 開始，播放 ${du} 小時，幾點完？`,en:`A film starts at ${j24(h,m)} and lasts ${du} hours. When does it end?`,v:'',c:shuffle([E,j24(h+du-1,m),j24(h+du+1,m),j24(h+du,(m+30)%60)]),a:E,tip:[`${j24(h,m)} 加 ${du} 小時 = ${E}`,`${j24(h,m)} + ${du} hours = ${E}`]}}const h=R(1,11),m=d===1?0:R(0,11)*5,pm=Math.random()<.6,H=pm?h+12:h;return{zh:`${pm?'下午':'上午'} ${jT(h,m)} 用 24 小時報時制是？`,en:`What is ${jT(h,m)} ${pm?'p.m.':'a.m.'} in 24-hour time?`,v:jClock(h,m),c:shuffle([j24(H,m),j24(pm?h:h+12,m),j24((H+1)%24,m),j24((H+23)%24,m)]),a:j24(H,m),tip:[pm?`下午的時間要加 12：${h} + 12 = ${H}`:'上午的時間不用加 12',pm?`For p.m. times, add 12: ${h} + 12 = ${H}`:'For a.m. times, do not add 12']}}},
 {id:'ang3',g:3,ic:'📐',zh:'角',en:'Angles',gen(d){const t=R(0,2),deg=[pick([30,40,50,60,70]),90,pick([110,120,135,150])][t],NM=[['銳角','Acute angle'],['直角','Right angle'],['鈍角','Obtuse angle']];return{zh:'這是什麼角？',en:'What kind of angle is this?',v:jAng(deg),c:shuffle(NM.map(x=>w(x[0],x[1]))),a:w(NM[t][0],NM[t][1]),tip:['比直角小是銳角，比直角大是鈍角','Smaller than a right angle = acute. Bigger than a right angle = obtuse']}}},
@@ -1162,6 +1163,58 @@ if(!Object.keys(S.un).length&&HOME_NEIGHBOR[S.home])S.un[HOME_NEIGHBOR[S.home]]=
 
 
 // Parent topic selections are saved separately for each year level.
+
+// Data-handling graph questions. All chart values and answers derive from the same dataset.
+const GRAPH_TOPICS=[
+ {id:'pic2',g:2,ic:'🧩',zh:'象形圖',en:'Pictograms',kind:'pictogram'},
+ {id:'block3',g:3,ic:'🧱',zh:'方塊圖',en:'Block graphs',kind:'block'},
+ {id:'bar4',g:4,ic:'📊',zh:'棒形圖',en:'Bar charts',kind:'bar'},
+ {id:'bar5',g:5,ic:'📊',zh:'進階棒形圖',en:'Advanced bar charts',kind:'bar'},
+ {id:'line6',g:6,ic:'📈',zh:'折線圖',en:'Broken-line graphs',kind:'line'}
+];
+function graphVisual(vals,kind,scale){
+ const names=[['蘋果','Apples'],['橙','Oranges'],['香蕉','Bananas'],['梨','Pears']];
+ const labels=names.map(n=>w(n[0],n[1]));
+ if(kind==='pictogram'||kind==='block'){
+  const icon=kind==='pictogram'?'🍎':'🟦';
+  return `<div class="graph-panel" role="img" aria-label="${labels.map((n,i)=>n+': '+vals[i]).join(', ')}"><div class="graph-key">${w('每個圖案代表','Each symbol represents')} ${scale}</div>`+
+   vals.map((v,i)=>`<div class="graph-row"><b>${labels[i]}</b><span>${icon.repeat(v/scale)}</span></div>`).join('')+'</div>';
+ }
+ const max=Math.max(...vals,scale*2),height=155;
+ if(kind==='line'){
+  const xs=[45,125,205,285],ys=vals.map(v=>height-15-(v/max)*120);
+  const points=xs.map((x,i)=>x+','+ys[i]).join(' ');
+  return `<div class="graph-panel"><svg viewBox="0 0 330 195" role="img" aria-label="${labels.map((n,i)=>n+': '+vals[i]).join(', ')}" style="width:100%;max-width:420px"><line x1="30" y1="140" x2="310" y2="140" stroke="currentColor"/><line x1="30" y1="10" x2="30" y2="140" stroke="currentColor"/><polyline points="${points}" fill="none" stroke="#24a9d5" stroke-width="4"/>${xs.map((x,i)=>`<circle cx="${x}" cy="${ys[i]}" r="5" fill="#ffb020"/><text x="${x}" y="${ys[i]-10}" text-anchor="middle" font-size="13" fill="currentColor">${vals[i]}</text><text x="${x}" y="166" text-anchor="middle" font-size="12" fill="currentColor">${labels[i]}</text>`).join('')}</svg></div>`;
+ }
+ return `<div class="graph-panel"><div class="graph-key">${w('刻度：每格','Scale: each step')} ${scale}</div><div class="graph-bars">${vals.map((v,i)=>`<div class="graph-col"><span>${v}</span><div class="graph-bar" style="height:${Math.round(v/max*145)}px"></div><small>${labels[i]}</small></div>`).join('')}</div></div>`;
+}
+function graphQ(kind,d){
+ const scale=(kind==='pictogram'||kind==='block')?1:pick(d===1?[1,2]:d===2?[2,5]:[2,5,10]);
+ const nums=Array.from({length:4},()=>R(2,9));
+ // ensure unique maximum and minimum to avoid ambiguous comparisons
+ nums[0]=10;nums[1]=R(5,7);nums[2]=R(2,4);nums[3]=R(8,9);
+ const vals=nums.map(n=>n*scale),total=vals.reduce((a,b)=>a+b,0),hi=Math.max(...vals),lo=Math.min(...vals);
+ const mode=R(0,7),names=[['蘋果','Apples'],['橙','Oranges'],['香蕉','Bananas'],['梨','Pears']];
+ const label=i=>w(names[i][0],names[i][1]);
+ let zh,en,ans;
+ switch(mode){
+ case 0:zh=`圖中${names[1][0]}有多少？`;en=`How many ${names[1][1].toLowerCase()} are shown?`;ans=vals[1];break;
+ case 1:zh='哪一類數量最多？';en='Which category has the most?';ans=label(0);break;
+ case 2:zh='哪一類數量最少？';en='Which category has the fewest?';ans=label(2);break;
+ case 3:zh=`${names[0][0]}比${names[2][0]}多多少？`;en=`How many more ${names[0][1].toLowerCase()} than ${names[2][1].toLowerCase()}?`;ans=vals[0]-vals[2];break;
+ case 4:zh=`${names[1][0]}和${names[3][0]}合共有多少？`;en=`How many ${names[1][1].toLowerCase()} and ${names[3][1].toLowerCase()} altogether?`;ans=vals[1]+vals[3];break;
+ case 5:zh='四類合共有多少？';en='What is the total across all four categories?';ans=total;break;
+ case 6:zh=`${names[0][0]}是${names[2][0]}的多少倍？`;en=`How many times as many ${names[0][1].toLowerCase()} as ${names[2][1].toLowerCase()}?`;ans=vals[0]/vals[2];break;
+ default:zh=`${names[0][0]}和${names[2][0]}的平均數是多少？`;en=`What is the mean of ${names[0][1].toLowerCase()} and ${names[2][1].toLowerCase()}?`;ans=(vals[0]+vals[2])/2;
+ }
+ // Avoid non-terminating fractions in elementary answers.
+ if(!Number.isInteger(ans)&&mode===6){ans=vals[0]-vals[2];zh=`${names[0][0]}比${names[2][0]}多多少？`;en=`How many more ${names[0][1].toLowerCase()} than ${names[2][1].toLowerCase()}?`;}
+ if(typeof ans==='number')ans=Math.round(ans*100)/100;
+ const choices=typeof ans==='string'?names.map((_,i)=>label(i)):L(ans,[ans+scale,Math.max(0,ans-scale),ans+2*scale,ans+1],0);
+ return {zh,en,v:graphVisual(vals,kind,scale),c:shuffle(choices),a:ans,tip:[`數據：${vals.join('、')}`,`Values: ${vals.join(', ')}`],tag:`graph:${kind}:${mode}`};
+}
+GRAPH_TOPICS.forEach(t=>TOPICS.push({...t,gen:d=>graphQ(t.kind,d)}));
+
 function enabledTopics(grade=S.grade){
  const disabled=(S.disabledByGrade||{})[grade]||[];
  return TOPICS.filter(t=>t.g===grade&&!disabled.includes(t.id)&&!t.id.startsWith('rev'));
@@ -1628,27 +1681,18 @@ function choiceLanguage(value){
 }
 
 
-// Semantic validation: check what the question asks, not just one generated example answer.
-function semanticAnswer(input,q){
- const text=String(q.en||'');
- const factor=text.match(/^Which is a factor of (\d+)\?/i);
- const multiple=text.match(/^Which is a multiple of (\d+)\?/i);
- const raw=String(input).normalize('NFKC').trim();
- const n=Number(raw);
+// Original direct problem-solving generators restored; no proposed-answer Yes/No wrappers.
+// Semantic marking for factor/multiple questions and equivalent numeric units.
+function robustAnswer(input,q){
+ const en=String(q.en||''),n=Number(String(input).trim());
+ const factor=en.match(/^Which is a factor of (\d+)\?/i),multiple=en.match(/^Which is a multiple of (\d+)\?/i);
  if(factor)return Number.isInteger(n)&&n>0&&Number(factor[1])%n===0;
  if(multiple)return Number.isInteger(n)&&n>0&&n%Number(multiple[1])===0;
- return null;
-}
-function measuredAnswer(input,expected){
- const normalize=x=>String(x).normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'').replace(/²/g,'2').replace(/³/g,'3').replace(/平方厘米|平方公分/g,'cm2').replace(/立方厘米|立方公分/g,'cm3').replace(/厘米|公分/g,'cm').replace(/毫米/g,'mm').replace(/分鐘|分钟/g,'min');
- const parse=x=>{const m=normalize(x).match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(cm2|cm3|mm2|mm3|m2|m3|cm|mm|km|kg|mg|ml|g|l|m|%|min|h)?$/);return m?{n:Number(m[1]),u:m[2]||''}:null};
- const a=parse(input),b=parse(expected);
- return !!(a&&b&&a.n===b.n&&(a.u===b.u||!a.u||!b.u));
-}
-function validAnswer(input,q){
- const semantic=semanticAnswer(input,q);
- if(semantic!==null)return semantic;
- return measuredAnswer(input,q.a)||answerVariantsEqual(input,q.a,q.aliases||[])||answerEquivalent(input,q.a,q.aliases||[])||minuteAnswerEquivalent(input,q.a,q.en)||String(input).trim()===String(q.a).trim();
+ const norm=x=>String(x).normalize('NFKC').toLowerCase().trim().replace(/\s+/g,'').replace(/²/g,'2').replace(/³/g,'3').replace(/平方厘米|平方公分/g,'cm2').replace(/立方厘米|立方公分/g,'cm3').replace(/厘米|公分/g,'cm').replace(/分鐘|分钟/g,'min');
+ const parse=x=>{const m=norm(x).match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(cm2|cm3|mm2|mm3|m2|m3|cm|mm|km|kg|mg|ml|g|l|m|%|min|h)?$/);return m?{n:Number(m[1]),u:m[2]||''}:null};
+ const a=parse(input),b=parse(q.a);
+ if(a&&b&&a.n===b.n&&(a.u===b.u||!a.u||!b.u))return true;
+ return answerVariantsEqual(input,q.a,q.aliases||[])||answerEquivalent(input,q.a,q.aliases||[])||minuteAnswerEquivalent(input,q.a,q.en)||norm(input)===norm(q.a);
 }
 
 function loadQ(){
@@ -1662,9 +1706,9 @@ function loadQ(){
   $('#qzh').innerHTML=S.lang==='en'?fmt(q.en):fmt(q.zh);$('#qen').textContent=S.lang==='both'?q.en:'';
   $('#vis').innerHTML=q.v||'';$('#tip').textContent='';$('#next').style.display='none';
   const box=$('#choices');box.innerHTML='';
-  G.typed=tid!=='geo'&&(S.diff===3||(S.diff===2&&G.i%2===1));
+  G.typed=tid!=='geo'&&!['pic2','block3','bar4','bar5','line6'].includes(tid)&&(S.diff===3||(S.diff===2&&G.i%2===1));
   if(G.typed){
-    if(/Which number is the (biggest|smallest)/i.test(q.en||'')){
+    if(/Which number is the (biggest|smallest)|Which fraction is bigger|Which is a factor|Which is a multiple/i.test(q.en||'')){
       const opts=document.createElement('div');opts.style.cssText='grid-column:1/-1;padding:14px;border:2px solid #32a9bd;border-radius:14px;text-align:center;font-size:24px;overflow-wrap:anywhere';opts.textContent=q.c.join(' | ');box.appendChild(opts);
     }
     const input=document.createElement('input');input.type='text';input.className='ch';input.style.cssText='width:100%;box-sizing:border-box;text-align:left;cursor:text';input.placeholder=w('輸入答案','Type your answer');
@@ -1675,13 +1719,13 @@ function loadQ(){
       const num=x=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x)?Number(x):null;
       const time=x=>{const m=String(x).trim().match(/^(\d{1,2}):(\d{1,2})$/);return m&&+m[1]<24&&+m[2]<60?[+m[1]%12,+m[2]]:null};
       const t1=time(input.value),t2=time(q.a);
-      const ok=validAnswer(input.value,q)||answerVariantsEqual(input.value,q.a,q.aliases||[])||answerEquivalent(input.value,q.a,q.aliases||[])||minuteAnswerEquivalent(input.value,q.a,q.en)||actual===expected||(/clock show/i.test(q.en||'')&&t1&&t2&&t1[0]===t2[0]&&t1[1]===t2[1])||(num(actual)!==null&&num(expected)!==null&&num(actual)===num(expected));
+      const ok=robustAnswer(input.value,q)||answerVariantsEqual(input.value,q.a,q.aliases||[])||answerEquivalent(input.value,q.a,q.aliases||[])||minuteAnswerEquivalent(input.value,q.a,q.en)||actual===expected||(/clock show/i.test(q.en||'')&&t1&&t2&&t1[0]===t2[0]&&t1[1]===t2[1])||(num(actual)!==null&&num(expected)!==null&&num(actual)===num(expected));
       input.disabled=true;submit.disabled=true;ans(submit,ok);
     };submit.onclick=check;input.addEventListener('keydown',e=>{if(e.key==='Enter')check()});box.append(input,submit);input.focus();return;
   }
   const long=q.c.some(x=>String(x).replace(/<[^>]+>/g,'').length>10);
   q.c.forEach(ch=>{const b=document.createElement('button');b.className='ch'+(long?' sm':'');b.innerHTML=choiceLanguage(ch);b.dataset.answer=String(ch);
-    b.onclick=()=>ans(b,validAnswer(ch,q));box.appendChild(b)});
+    b.onclick=()=>ans(b,robustAnswer(ch,q));box.appendChild(b)});
 }
 function tokenReward(mult,prior){const n=prior[1],acc=n?prior[0]/n:0;const base=[0,8,18,36][S.diff];const factor=n<5?2:acc<.6?1.7:acc<.8?1.25:n>=15?.55:.8;return Math.max(1,Math.round(base*factor*mult+(G.streak>=3?3:0)))}
 function ans(btn,ok){
@@ -1696,10 +1740,10 @@ function ans(btn,ok){
     $('#tip').innerHTML='✅ '+tipT(qSafeTip());
   }else{
     G.streak=0;btn.classList.add('no');beep(false);
-    document.querySelectorAll('#choices .ch').forEach(b=>{if(validAnswer(b.dataset.answer,G.q))b.classList.add('ok')});
+    document.querySelectorAll('#choices .ch').forEach(b=>{if(robustAnswer(b.dataset.answer,G.q))b.classList.add('ok')});
     $('#gMascot').innerHTML=mascot('sad',hat());
     $('#say').textContent=w('唔緊要，下次再嚟！','No worries, try the next one!');
-    $('#tip').innerHTML='💡 '+(semanticAnswer('1',G.q)!==null?w('答案可以有多個；例如：','Several answers are valid; for example: '):w('正確答案：','Correct answer: '))+fmt(G.q.a)+'<br>'+tipT(qSafeTip());
+    $('#tip').innerHTML='💡 '+w('正確答案：','Correct answer: ')+fmt(G.q.a)+'<br>'+tipT(qSafeTip());
   }
   $('#gTok').textContent='🪙 '+S.tok;save();
   const nb=$('#next');nb.textContent=G.i+1>=G.n?w('睇成績','See results'):w('下一題','Next')+' ▶';nb.style.display='block';
